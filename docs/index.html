@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyRouter: give one keyboard its own job</title>
+<meta name="description" content="KeyRouter is a macOS menu-bar app that takes over one specific keyboard and remaps its keys. Every other keyboard keeps working normally.">
+<meta property="og:title" content="KeyRouter">
+<meta property="og:description" content="Remap one specific keyboard on macOS. Layers, macros, media keys, and every other keyboard left alone.">
+<meta property="og:image" content="assets/icon.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  :root {
+    --bg: #0f1428;
+    --bg-2: #141a33;
+    --panel: #1b2340;
+    --panel-2: #222c52;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #e8ecf6;
+    --muted: #9aa5c4;
+    --accent: #5ee6d0;
+    --accent-ink: #08322c;
+    --indigo: #2a3a78;
+    --key: #dce6f0;
+    --key-ink: #1e2a55;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 75% -10%, rgba(94, 230, 208, 0.12), transparent 60%),
+      radial-gradient(900px 500px at 0% 10%, rgba(42, 58, 120, 0.55), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: var(--mono); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  header.nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); background: rgba(15, 20, 40, 0.72); border-bottom: 1px solid var(--line); }
+  header.nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--text); font-size: 17px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand:hover { text-decoration: none; }
+  header.nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+  header.nav nav a { color: var(--muted); }
+  header.nav nav a:hover { color: var(--text); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px;
+    font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--text); background: var(--panel);
+    transition: transform .12s ease, background .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); background: var(--panel-2); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.primary:hover { background: #7ef0dd; }
+  .btn.small { padding: 7px 12px; font-size: 13px; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Hero */
+  .hero { padding: 88px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--accent); background: rgba(94, 230, 208, 0.1); border: 1px solid rgba(94, 230, 208, 0.25); padding: 4px 10px; border-radius: 99px; }
+  h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.05; letter-spacing: -0.025em; margin: 18px 0 18px; font-weight: 750; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 30px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .req { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  /* Menu mock */
+  .menu {
+    background: rgba(40, 46, 70, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 16px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    font-size: 13.5px; max-width: 380px; margin-left: auto; position: relative;
+  }
+  .menu .status { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 14.5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #4cd964; box-shadow: 0 0 10px rgba(76, 217, 100, 0.7); }
+  .menu .row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .select { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 3px 10px; font-size: 13px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .box { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.35); display: grid; place-items: center; font-size: 11px; }
+  .box.on { background: #2f7cf6; border-color: #2f7cf6; }
+  .readout { margin-top: 12px; border-radius: 9px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); padding: 10px 12px; display: flex; justify-content: space-between; }
+  .readout small { display: block; color: var(--muted); font-size: 11.5px; }
+  .readout b { font-family: var(--mono); font-weight: 500; font-size: 19px; }
+  .menu .buttons { display: flex; gap: 8px; margin-top: 12px; }
+  .menu .buttons span { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 3px 10px; font-size: 12.5px; }
+  .menu-icon { position: absolute; top: -46px; right: 22px; width: 30px; height: 26px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; }
+  .menu-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 40em; margin: 0 0 36px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .feature .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(94, 230, 208, 0.12); color: var(--accent); margin-bottom: 14px; }
+  .feature .ico svg { width: 20px; height: 20px; }
+  .feature h3 { margin: 0 0 6px; font-size: 17px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Demo keyboard */
+  .demo { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: start; }
+  .board { background: linear-gradient(180deg, #2b3352, #1f2642); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; padding: 18px; display: flex; gap: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .cluster { display: grid; grid-template-columns: repeat(3, 52px); grid-auto-rows: 52px; gap: 7px; align-content: space-between; }
+  .cluster .spacer { grid-column: span 3; height: 52px; }
+  .numpad { display: grid; grid-template-columns: repeat(4, 52px); grid-auto-rows: 52px; gap: 7px; }
+  .k {
+    appearance: none; border: 0; cursor: pointer; border-radius: 9px; font: 600 12.5px/1.1 -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--key-ink); background: linear-gradient(180deg, #ffffff, var(--key)); box-shadow: 0 3px 0 #9fb3c8, 0 6px 10px rgba(0, 0, 0, 0.3);
+    display: grid; place-items: center; padding: 2px; transition: transform .06s ease, box-shadow .06s ease, background .15s ease;
+    position: relative;
+  }
+  .k:hover { filter: brightness(1.04); }
+  .k.down, .k:active { transform: translateY(3px); box-shadow: 0 0 0 #9fb3c8, 0 2px 4px rgba(0, 0, 0, 0.3); }
+  .k.mapped::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .k.lockon { background: linear-gradient(180deg, #b9fff2, #5ee6d0); box-shadow: 0 3px 0 #2fb3a0, 0 6px 10px rgba(0, 0, 0, 0.3); }
+  .k .alt { display: block; font-size: 10px; font-weight: 500; opacity: .6; margin-top: 2px; }
+  .k.tall { grid-row: span 2; }
+  .k.wide { grid-column: span 2; }
+  .k:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .layer-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .pill { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .pill.nav { background: rgba(94, 230, 208, 0.16); color: var(--accent); }
+  .out { margin: 18px 0 6px; font-family: var(--mono); font-size: 22px; min-height: 34px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .out .arrow { color: var(--accent); }
+  .out .note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; color: var(--muted); }
+  .hint { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .hint kbd, p kbd { font-size: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--text); }
+
+  /* How it works */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; gap: 10px; }
+  .node { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .node.root { border-color: rgba(94, 230, 208, 0.4); background: linear-gradient(180deg, rgba(94, 230, 208, 0.1), var(--panel)); }
+  .node .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .node.root .tag { color: var(--accent); }
+  .node h3 { margin: 4px 0 6px; font-size: 16px; }
+  .node p { margin: 0; font-size: 14px; color: var(--muted); }
+  .link { display: grid; place-items: center; color: var(--accent); font-size: 12px; text-align: center; min-width: 40px; }
+  .link span { display: block; font-family: var(--mono); color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .why .panel h3 { margin: 0 0 6px; font-size: 16px; }
+  .why .panel p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Config */
+  .cfg { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { margin: 0; background: #0b1022; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; overflow: auto; font-size: 13.5px; line-height: 1.6; }
+  .tok-k { color: #8fb4ff; } .tok-s { color: #5ee6d0; } .tok-b { color: #f7b267; } .tok-c { color: #6b7699; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td code { font-size: 12.5px; color: var(--accent); background: rgba(94, 230, 208, 0.08); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+
+  /* Install */
+  .steps { counter-reset: step; display: grid; gap: 14px; max-width: 820px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .step::before { counter-increment: step; content: counter(step); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: rgba(94, 230, 208, 0.14); color: var(--accent); }
+  .step h3 { margin: 4px 0 4px; font-size: 16px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .step pre { margin-top: 10px; padding: 12px 14px; font-size: 13px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  footer img { width: 26px; height: 26px; }
+  footer .right { margin-left: auto; }
+
+  @media (max-width: 960px) {
+    .hero .wrap, .demo, .cfg, .why { grid-template-columns: 1fr; }
+    .menu { margin: 30px auto 0; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .link { transform: rotate(90deg); padding: 6px 0; }
+    .link span { transform: rotate(-90deg); }
+    header.nav nav { display: none; }
+    .board { overflow-x: auto; }
+  }
+  @media (max-width: 620px) {
+    .features { grid-template-columns: 1fr; }
+    .board { flex-direction: column; align-items: center; }
+    .hero { padding-top: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .k { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">KeyRouter</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#demo">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="#config">Config</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="btn small" href="https://github.com/SmugZombie/KeyRouter">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">macOS menu-bar app · open source</span>
+        <h1>Give <em>one keyboard</em> its own job.</h1>
+        <p class="lede">KeyRouter takes over a single keyboard, such as a numpad, a macro pad or a spare half-keyboard, and remaps every key on it. Your main keyboard keeps typing exactly as before.</p>
+        <div class="cta">
+          <a class="btn primary" href="#install">Build &amp; install</a>
+          <a class="btn" href="https://github.com/SmugZombie/KeyRouter">View source on GitHub</a>
+        </div>
+        <p class="req">Requires macOS 13 or later. Built in Swift, no dependencies.</p>
+      </div>
+
+      <div aria-hidden="true">
+        <div class="menu">
+          <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6zm3 2v2h2V8H6zm4 0v2h2V8h-2zm4 0v2h2V8h-2zm-8 4v2h2v-2H6zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-6 4v2h8v-2H8z"/></svg></div>
+          <div class="status"><span class="dot"></span>Routing USB KEYBOARD</div>
+          <div class="row"><span>Keyboard</span><span class="select">USB KEYBOARD (258E:000F) ⌄</span></div>
+          <div class="check"><span class="box on">✓</span>Take over this keyboard</div>
+          <div class="check"><span class="box"></span>Learn mode (show key names, send nothing)</div>
+          <div class="readout">
+            <div><small>Last key</small><b id="mock-key">kp_8</b></div>
+            <div style="text-align:right"><small>Layer</small><b id="mock-layer">nav</b></div>
+          </div>
+          <div class="buttons"><span>Edit Config…</span><span>Reload Config</span><span style="margin-left:auto">Rescan</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>One keyboard, rewired. The rest, untouched.</h2>
+      <p class="sub">Remappers usually change every keyboard at once. KeyRouter knows which physical device each key press came from.</p>
+      <div class="features">
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></div>
+          <h3>Per-device takeover</h3>
+          <p>Matches a keyboard by vendor and product ID, or by USB port when two identical keyboards are connected.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <h3>Layers</h3>
+          <p>Hold-to-activate or toggle layers. Turn Num Lock into a real switch between numbers and navigation.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 2-9 12h8l-1 8 9-12h-8l1-8z"/></svg></div>
+          <h3>Actions &amp; macros</h3>
+          <p>Shortcuts, typed text (any Unicode), launch apps, open URLs, run shell commands, or chain them with delays.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></div>
+          <h3>Media keys &amp; knobs</h3>
+          <p>Consumer-control keys (volume, play/pause, knobs) are captured too. Map them, or let them pass through as real media keys.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>Learn mode</h3>
+          <p>Press keys and see their config names, including odd codes like <code>hid_0x87</code>. Every key seen is saved to a list.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Locked-down helper</h3>
+          <p>The small root helper only does the takeover, accepts only the signed app, and releases the keyboard as soon as the app quits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2>Try the Num Lock layer</h2>
+      <p class="sub">macOS ignores Num Lock. With KeyRouter, it switches the numpad between numbers and navigation, like on a PC. Click a key, or press keys on a real numpad.</p>
+      <div class="demo">
+        <div class="board" id="board" role="group" aria-label="Right half of a keyboard"></div>
+        <div class="panel">
+          <div class="layer-line">Active layer <span class="pill" id="layer-pill">base</span></div>
+          <div class="out" id="out" aria-live="polite"><span class="note">Press a key…</span></div>
+          <p class="hint">A <span style="color:var(--accent)">●</span> marks keys the config remaps in the current layer. Everything else passes through unchanged.</p>
+          <p class="hint">This demo uses the config shown below: <kbd>Num Lock</kbd> toggles <code>nav</code>, and <kbd>Home</kbd>/<kbd>End</kbd> jump to the start and end of the line.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">An event tap can't tell keyboards apart, so KeyRouter claims the device itself, one level lower.</p>
+      <div class="flow">
+        <div class="node"><div class="tag">Device</div><h3>Your keyboard</h3><p>Sends HID usages over USB or Bluetooth.</p></div>
+        <div class="link">→<span>HID</span></div>
+        <div class="node root"><div class="tag">root daemon</div><h3>KeyRouterHelper</h3><p>Opens the device with <code>kIOHIDOptionsTypeSeizeDevice</code> so its keys stop reaching macOS, then forwards them.</p></div>
+        <div class="link">→<span>XPC</span></div>
+        <div class="node"><div class="tag">menu-bar app</div><h3>KeyRouter</h3><p>Looks up each key in your config, tracks layers, repeats held keys.</p></div>
+        <div class="link">→<span>CGEvent</span></div>
+        <div class="node"><div class="tag">System</div><h3>macOS</h3><p>Receives the new keystrokes, shortcuts and media keys as if typed.</p></div>
+      </div>
+      <div class="why">
+        <div class="panel"><h3>Why a root helper?</h3><p>macOS only lets root seize a keyboard; a normal app gets <code>kIOReturnNotPrivileged</code>. So the privileged part is tiny: it takes the keyboard and forwards key codes, nothing else.</p></div>
+        <div class="panel"><h3>Safe by design</h3><p>The helper checks the caller's code signature on every message, releases the keyboard the moment the app disconnects, and is updated automatically when you rebuild.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="config">
+    <div class="wrap">
+      <h2>Configured in plain JSON</h2>
+      <p class="sub">One file, <code>~/Library/Application Support/KeyRouter/config.json</code>. Edit it, click <b>Reload Config</b>, done. This is the config for a right-half keyboard: Num Lock switches layers, and Home and End (<code>cmd+left</code> and <code>cmd+right</code>) go to the start and end of the line.</p>
+      <div class="cfg">
+<pre><code>{
+  <span class="tok-k">"passThroughUnmapped"</span>: <span class="tok-b">true</span>,
+  <span class="tok-k">"layers"</span>: {
+    <span class="tok-k">"base"</span>: {
+      <span class="tok-k">"num_lock"</span>: { <span class="tok-k">"type"</span>: <span class="tok-s">"toggle_layer"</span>, <span class="tok-k">"layer"</span>: <span class="tok-s">"nav"</span> },
+      <span class="tok-k">"home"</span>: <span class="tok-s">"cmd+left"</span>,
+      <span class="tok-k">"end"</span>: <span class="tok-s">"cmd+right"</span>,
+      <span class="tok-k">"print_screen"</span>: <span class="tok-s">"cmd+shift+4"</span>
+    },
+    <span class="tok-k">"nav"</span>: {
+      <span class="tok-k">"kp_8"</span>: <span class="tok-s">"up"</span>,   <span class="tok-k">"kp_2"</span>: <span class="tok-s">"down"</span>,
+      <span class="tok-k">"kp_4"</span>: <span class="tok-s">"left"</span>, <span class="tok-k">"kp_6"</span>: <span class="tok-s">"right"</span>,
+      <span class="tok-k">"kp_7"</span>: <span class="tok-s">"cmd+left"</span>, <span class="tok-k">"kp_1"</span>: <span class="tok-s">"cmd+right"</span>,
+      <span class="tok-k">"kp_9"</span>: <span class="tok-s">"page_up"</span>,  <span class="tok-k">"kp_3"</span>: <span class="tok-s">"page_down"</span>,
+      <span class="tok-k">"kp_0"</span>: <span class="tok-s">"insert"</span>,
+      <span class="tok-k">"kp_decimal"</span>: <span class="tok-s">"forward_delete"</span>
+    }
+  }
+}</code></pre>
+        <div class="panel" style="padding:8px 10px">
+          <table>
+            <thead><tr><th>Action</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Shortcut</td><td><code>"cmd+shift+4"</code></td></tr>
+              <tr><td>Type text</td><td><code>{"type":"text","text":"Hi\n"}</code></td></tr>
+              <tr><td>Launch app</td><td><code>{"type":"launch","app":"Safari"}</code></td></tr>
+              <tr><td>Open URL</td><td><code>{"type":"open","url":"https://…"}</code></td></tr>
+              <tr><td>Shell</td><td><code>{"type":"shell","command":"say hi"}</code></td></tr>
+              <tr><td>Macro</td><td><code>{"type":"macro","steps":[…]}</code></td></tr>
+              <tr><td>Hold layer</td><td><code>{"type":"layer","layer":"nav"}</code></td></tr>
+              <tr><td>Toggle layer</td><td><code>{"type":"toggle_layer","layer":"nav"}</code></td></tr>
+              <tr><td>Disable</td><td><code>{"type":"none"}</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Build &amp; install</h2>
+      <p class="sub">KeyRouter is built from source. You need Xcode or the Command Line Tools, and an Apple developer signing identity (Developer ID or Apple Development): the helper refuses unsigned callers.</p>
+      <div class="steps">
+        <div class="step"><div><h3>Build and install</h3><p>The script signs the app and helper, copies them to <code>/Applications</code> and starts KeyRouter.</p>
+<pre><code>git clone https://github.com/SmugZombie/KeyRouter.git
+cd KeyRouter
+./build-app.sh install</code></pre></div></div>
+        <div class="step"><div><h3>Pick your keyboard</h3><p>Click the keyboard icon in the menu bar, choose the keyboard, and turn on <b>Take over this keyboard</b>.</p></div></div>
+        <div class="step"><div><h3>Approve the helper</h3><p>Click <b>Approve…</b> and allow KeyRouter under <i>System Settings → General → Login Items &amp; Extensions</i>.</p></div></div>
+        <div class="step"><div><h3>Grant two permissions</h3><p><b>Input Monitoring</b> for <code>KeyRouterHelper</code>: the <b>Grant…</b> button shows it in Finder, so you can drag it into the list. <b>Accessibility</b> for KeyRouter, so it can send keys. Then click <b>Check again</b>.</p></div></div>
+        <div class="step"><div><h3>Learn, map, reload</h3><p>Turn on <b>Learn mode</b>, press keys to see their names, add mappings with <b>Edit Config…</b>, and click <b>Reload Config</b>.</p></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/icon.png" alt="">
+    <span>KeyRouter. A per-keyboard remapper for macOS.</span>
+    <span class="right"><a href="https://github.com/SmugZombie/KeyRouter">Source on GitHub</a> · <a href="https://github.com/SmugZombie/KeyRouter#readme">Documentation</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // The right half of a keyboard: [config name, legend, alt legend, extra class, KeyboardEvent.code]
+  const cluster = [
+    ["insert", "Ins", "", "", "Insert"], ["home", "Home", "", "", "Home"], ["page_up", "PgUp", "", "", "PageUp"],
+    ["forward_delete", "Del", "", "", "Delete"], ["end", "End", "", "", "End"], ["page_down", "PgDn", "", "", "PageDown"],
+    null,
+    ["", "", "", "blank"], ["up", "↑", "", "", "ArrowUp"], ["", "", "", "blank"],
+    ["left", "←", "", "", "ArrowLeft"], ["down", "↓", "", "", "ArrowDown"], ["right", "→", "", "", "ArrowRight"],
+  ];
+  const numpad = [
+    ["num_lock", "Num", "Lock", "", "NumLock"], ["kp_divide", "/", "", "", "NumpadDivide"], ["kp_multiply", "*", "", "", "NumpadMultiply"], ["kp_minus", "−", "", "", "NumpadSubtract"],
+    ["kp_7", "7", "Home", "", "Numpad7"], ["kp_8", "8", "↑", "", "Numpad8"], ["kp_9", "9", "PgUp", "", "Numpad9"], ["kp_plus", "+", "", "tall", "NumpadAdd"],
+    ["kp_4", "4", "←", "", "Numpad4"], ["kp_5", "5", "", "", "Numpad5"], ["kp_6", "6", "→", "", "Numpad6"],
+    ["kp_1", "1", "End", "", "Numpad1"], ["kp_2", "2", "↓", "", "Numpad2"], ["kp_3", "3", "PgDn", "", "Numpad3"], ["kp_enter", "Enter", "", "tall", "NumpadEnter"],
+    ["kp_0", "0", "Ins", "wide", "Numpad0"], ["kp_decimal", ".", "Del", "", "NumpadDecimal"],
+  ];
+
+  // Mirrors the config shown on the page.
+  const layers = {
+    base: { num_lock: { toggle: "nav" }, home: "cmd+left", end: "cmd+right", print_screen: "cmd+shift+4" },
+    nav: { kp_8: "up", kp_2: "down", kp_4: "left", kp_6: "right", kp_7: "cmd+left", kp_1: "cmd+right",
+           kp_9: "page_up", kp_3: "page_down", kp_0: "insert", kp_decimal: "forward_delete", kp_5: "none" },
+  };
+  const notes = { "cmd+left": "line start", "cmd+right": "line end", none: "does nothing" };
+  const symbols = { cmd: "⌘", shift: "⇧", ctrl: "⌃", alt: "⌥", left: "←", right: "→", up: "↑", down: "↓",
+                    page_up: "Page Up", page_down: "Page Down", forward_delete: "⌦ Delete", insert: "Insert", none: "—" };
+  const pretty = (s) => s.split("+").map((p) => symbols[p] ?? p).join("");
+
+  let layer = "base";
+  const board = document.getElementById("board");
+  const out = document.getElementById("out");
+  const pill = document.getElementById("layer-pill");
+  const mockKey = document.getElementById("mock-key");
+  const mockLayer = document.getElementById("mock-layer");
+  const byCode = {};
+  const buttons = [];
+
+  function grid(cls, keys) {
+    const g = document.createElement("div");
+    g.className = cls;
+    for (const k of keys) {
+      if (k === null) { const s = document.createElement("div"); s.className = "spacer"; g.appendChild(s); continue; }
+      const [name, legend, alt, extra, code] = k;
+      if (extra === "blank") { g.appendChild(document.createElement("div")); continue; }
+      const b = document.createElement("button");
+      b.className = "k " + (extra || "");
+      b.type = "button";
+      b.dataset.name = name;
+      b.setAttribute("aria-label", name);
+      b.innerHTML = legend + (alt ? `<span class="alt">${alt}</span>` : "");
+      b.addEventListener("pointerdown", () => press(name, b));
+      b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); press(name, b); } });
+      if (code) byCode[code] = b;
+      buttons.push(b);
+      g.appendChild(b);
+    }
+    board.appendChild(g);
+  }
+  grid("cluster", cluster);
+  grid("numpad", numpad);
+
+  function lookup(name) {
+    if (layer !== "base" && name in layers[layer]) return layers[layer][name];
+    return layers.base[name];
+  }
+
+  function refresh() {
+    pill.textContent = layer;
+    pill.classList.toggle("nav", layer === "nav");
+    mockLayer.textContent = layer;
+    for (const b of buttons) {
+      const a = lookup(b.dataset.name);
+      b.classList.toggle("mapped", a !== undefined && !(a && a.toggle));
+      b.classList.toggle("lockon", b.dataset.name === "num_lock" && layer === "nav");
+    }
+  }
+
+  function press(name, button) {
+    button.classList.add("down");
+    setTimeout(() => button.classList.remove("down"), 140);
+    mockKey.textContent = name;
+    const a = lookup(name);
+    let html = `<span>${name}</span><span class="arrow">→</span>`;
+    if (a && a.toggle) {
+      layer = layer === a.toggle ? "base" : a.toggle;
+      html += `<span>layer ${layer}</span><span class="note">Num Lock toggles the nav layer</span>`;
+    } else if (a === undefined) {
+      html += `<span>${name}</span><span class="note">passes through</span>`;
+    } else {
+      html += `<span>${pretty(a)}</span>` + (notes[a] ? `<span class="note">${notes[a]}</span>` : "");
+    }
+    out.innerHTML = html;
+    refresh();
+  }
+
+  // A real keyboard works too. Only numpad keys are captured, so the page still scrolls normally.
+  window.addEventListener("keydown", (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const b = byCode[e.code];
+    if (!b) return;
+    if (e.code.startsWith("Numpad") || e.code === "NumLock") e.preventDefault();
+    press(b.dataset.name, b);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 A macOS menu-bar app that takes over **one specific keyboard** and remaps its keys. All other keyboards keep working normally.
 
+Website: https://smugzombie.github.io/KeyRouter/
+
 How it works:
 
 1. macOS only lets **root** seize a keyboard, so KeyRouter has two parts:
