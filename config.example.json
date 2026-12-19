@@ -1,0 +1,64 @@
+{
+  "passThroughUnmapped": true,
+  "layers": {
+    "base": {
+      "f1": "cmd+c",
+      "f2": "cmd+v",
+      "shift+f1": "cmd+shift+4",
+      "f3": {
+        "type": "launch",
+        "app": "com.apple.Safari"
+      },
+      "f4": {
+        "type": "open",
+        "url": "https://developer.apple.com"
+      },
+      "f5": {
+        "type": "text",
+        "text": "Best regards,\n"
+      },
+      "f6": {
+        "type": "shell",
+        "command": "say 'Hello from KeyRouter'"
+      },
+      "f7": {
+        "type": "macro",
+        "steps": [
+          "cmd+space",
+          {
+            "type": "delay",
+            "ms": 200
+          },
+          {
+            "type": "text",
+            "text": "Terminal"
+          },
+          {
+            "type": "delay",
+            "ms": 100
+          },
+          "return"
+        ]
+      },
+      "caps_lock": {
+        "type": "layer",
+        "layer": "nav"
+      },
+      "pause": {
+        "type": "toggle_layer",
+        "layer": "nav"
+      }
+    },
+    "nav": {
+      "h": "left",
+      "j": "down",
+      "k": "up",
+      "l": "right",
+      "u": "page_up",
+      "d": "page_down",
+      "q": {
+        "type": "none"
+      }
+    }
+  }
+}
