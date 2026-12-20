@@ -103,12 +103,16 @@ struct Config {
     static let empty = Config()
 }
 
-extension Config: Decodable {
+/// The part of a config that can also appear per platform: `passThroughUnmapped`, `layers` and `mappings`.
+private struct MappingSection: Decodable {
+    var passThroughUnmapped: Bool?
+    var layers: [String: [String: Action]] = [:]  // canonical source chords
+
     private enum K: String, CodingKey { case passThroughUnmapped, mappings, layers }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: K.self)
-        passThroughUnmapped = try c.decodeIfPresent(Bool.self, forKey: .passThroughUnmapped) ?? true
+        passThroughUnmapped = try c.decodeIfPresent(Bool.self, forKey: .passThroughUnmapped)
         var raw = try c.decodeIfPresent([String: [String: Action]].self, forKey: .layers) ?? [:]
         if let base = try c.decodeIfPresent([String: Action].self, forKey: .mappings) {
             raw["base", default: [:]].merge(base) { existing, _ in existing }
@@ -120,6 +124,34 @@ extension Config: Decodable {
                 canon[Modifiers.prefix(flags) + key.name] = action
             }
             layers[layer] = canon
+        }
+    }
+}
+
+/// The same file works on the Mac and Windows versions of KeyRouter. Shared mappings go at the top level;
+/// mappings that differ per OS go in "platforms": { "mac": {...}, "windows": {...} }, each holding
+/// passThroughUnmapped, layers or mappings. Both sections are checked, so a config that loads on one
+/// platform loads on the other; only this platform's section is applied, over the shared mappings.
+extension Config: Decodable {
+    /// Which "platforms" section applies. A var only so the parity test harness can evaluate the Windows view.
+    static var platform = "mac"
+    static let knownPlatforms: Set<String> = ["mac", "windows"]
+
+    private enum K: String, CodingKey { case platforms }
+
+    init(from decoder: Decoder) throws {
+        let shared = try MappingSection(from: decoder)
+        passThroughUnmapped = shared.passThroughUnmapped ?? true
+        layers = shared.layers
+        let c = try decoder.container(keyedBy: K.self)
+        guard let platforms = try c.decodeIfPresent([String: MappingSection].self, forKey: .platforms) else { return }
+        if let unknown = platforms.keys.sorted().first(where: { !Self.knownPlatforms.contains($0) }) {
+            throw ConfigError(message: "platforms: unknown platform \"\(unknown)\" (use \"mac\" or \"windows\")")
+        }
+        guard let mine = platforms[Self.platform] else { return }
+        if let pass = mine.passThroughUnmapped { passThroughUnmapped = pass }
+        for (layer, map) in mine.layers {
+            layers[layer, default: [:]].merge(map) { _, platformSpecific in platformSpecific }
         }
     }
 }

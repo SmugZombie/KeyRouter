@@ -41,7 +41,7 @@ Use these names on the left side of a mapping. They are the same as the names Le
 | Modifiers | `left_ctrl` `right_ctrl` `left_shift` `right_shift` `left_alt` `right_alt` `left_cmd` `right_cmd` |
 | Volume (keyboard page) | `mute` `volume_up` `volume_down` |
 | Media keys and knobs | `media_mute` `media_volume_up` `media_volume_down` `media_play_pause` `media_next` `media_previous` `media_fast_forward` `media_rewind` `brightness_up` `brightness_down` |
-| Anything else | `hid_0xNN` for an unnamed keyboard key, `consumer_0xNN` for an unnamed media key or knob (Learn mode shows the exact code) |
+| Anything else | `hid_0xNN` for an unnamed keyboard key, `consumer_0xNN` for an unnamed media key or knob (Learn mode shows the exact code). `scan_0xNNNN` names an unnamed key on Windows; the Mac accepts it but never matches it. |
 
 **Aliases** you can use instead: `enter` (return), `esc` (escape), `delete` or `bksp` (backspace), `del` (forward_delete), `ins` (insert), `pgup`, `pgdn`, `capslock`, `spacebar`, `ctrl`, `shift`, `alt`, `opt`, `option`, `cmd`, `command` (the left modifiers), and the symbols `-` `=` `[` `]` `\` `;` `'` `` ` `` `,` `.` `/`.
 
@@ -252,6 +252,44 @@ Hold `kp_0` and the numpad becomes a meeting pad. Let go, and it types numbers a
   }
 }
 ```
+
+## Sharing a config with Windows
+
+[KeyRouter for Windows](https://github.com/SmugZombie/KeyRouter-Windows) reads the same config file: the same key names, actions and checks. Copy `config.json` from one to the other and it loads and means the same thing. On Windows, `cmd` is the Windows key.
+
+Some shortcuts differ between the two, such as line start (⌘← on a Mac, Home on Windows) or Teams' mute (⌘⇧M versus Ctrl+Shift+M). Put those in a `platforms` section. Its `mac` and `windows` sections take the same `mappings`, `layers` and `passThroughUnmapped` as the top level. Each platform applies its own section over the shared mappings and ignores the other's, though both are checked for mistakes:
+
+```json
+{
+  "passThroughUnmapped": true,
+  "mappings": {
+    "num_lock": { "type": "toggle_layer", "layer": "nav" }
+  },
+  "layers": {
+    "nav": { "kp_8": "up", "kp_2": "down", "kp_4": "left", "kp_6": "right" }
+  },
+  "platforms": {
+    "mac": {
+      "mappings": {
+        "home": "cmd+left",
+        "end": "cmd+right",
+        "kp_minus": { "type": "app_shortcut", "app": "com.microsoft.teams2", "key": "cmd+shift+m" }
+      }
+    },
+    "windows": {
+      "mappings": {
+        "home": "home",
+        "end": "end",
+        "kp_minus": { "type": "app_shortcut", "app": "ms-teams", "key": "ctrl+shift+m" }
+      }
+    }
+  }
+}
+```
+
+- Only `mac` and `windows` are allowed in `platforms`.
+- App names differ: on Windows, `launch` and `app_shortcut` take a program name (`ms-teams`, `notepad`) or a path, and `shell` commands run with `cmd.exe`. Keep those under `platforms`.
+- KeyRouter for Mac 1.0 doesn't know `platforms` and ignores it, applying only the shared mappings.
 
 ## Troubleshooting
 

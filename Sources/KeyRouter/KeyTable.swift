@@ -28,6 +28,8 @@ enum KeyTable {
 
     /// Consumer-page (0x0C) usages are stored as consumerTag | usage, to keep them apart from keyboard usages.
     static let consumerTag: UInt32 = 0x000C_0000
+    /// Windows scan-code names are stored as scanTag | code. No Mac keyboard produces these.
+    static let scanTag: UInt32 = 0xFFFE_0000
 
     /// Name shown in learn mode and used as the config key.
     /// Unknown usages become "hid_0xNN" (keyboard page) or "consumer_0xNN" (media keys, knobs).
@@ -44,6 +46,11 @@ enum KeyTable {
         if let def = byName[name] { return def }
         if name.hasPrefix("hid_0x"), let usage = UInt32(name.dropFirst(6), radix: 16) {
             return KeyDef(name: KeyTable.name(forUsage: usage), hidUsage: usage, virtualKey: byUsage[usage]?.virtualKey)
+        }
+        // Windows names unnamed keys by scan code ("scan_0x5f", "scan_0xe05f"). Accepted so a config shared
+        // with Windows still loads; such a key never matches on a Mac.
+        if name.hasPrefix("scan_0x"), let code = UInt32(name.dropFirst(7), radix: 16), code <= 0xFFFF {
+            return KeyDef(name: String(format: "scan_0x%02x", code), hidUsage: scanTag | code, virtualKey: nil)
         }
         if name.hasPrefix("consumer_0x"), let usage = UInt32(name.dropFirst(11), radix: 16) {
             let tagged = consumerTag | usage
