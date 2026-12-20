@@ -220,10 +220,10 @@
         <h1>Give <em>one keyboard</em> its own job.</h1>
         <p class="lede">KeyRouter takes over a single keyboard, such as a numpad, a macro pad or a spare half-keyboard, and remaps every key on it. Your main keyboard keeps typing exactly as before.</p>
         <div class="cta">
-          <a class="btn primary" href="#install">Build &amp; install</a>
+          <a class="btn primary" href="https://github.com/SmugZombie/KeyRouter/releases/latest">Download for macOS</a>
           <a class="btn" href="https://github.com/SmugZombie/KeyRouter">View source on GitHub</a>
         </div>
-        <p class="req">Requires macOS 13 or later. Built in Swift, no dependencies.</p>
+        <p class="req">Free and open source (MIT). Notarized by Apple. Requires macOS 13 or later.</p>
       </div>
 
       <div aria-hidden="true">
@@ -366,10 +366,10 @@
 
   <section id="install">
     <div class="wrap">
-      <h2>Build &amp; install</h2>
-      <p class="sub">KeyRouter is built from source. You need Xcode or the Command Line Tools, and an Apple developer signing identity (Developer ID or Apple Development): the helper refuses unsigned callers.</p>
+      <h2>Install</h2>
+      <p class="sub"><a href="https://github.com/SmugZombie/KeyRouter/releases/latest">Download the notarized app</a>, unzip it, and move <b>KeyRouter.app</b> to <code>/Applications</code>. Or build it from source with Xcode and an Apple developer signing identity (the helper refuses unsigned callers).</p>
       <div class="steps">
-        <div class="step"><div><h3>Build and install</h3><p>The script signs the app and helper, copies them to <code>/Applications</code> and starts KeyRouter.</p>
+        <div class="step"><div><h3>Download, or build from source</h3><p>Download KeyRouter from the <a href="https://github.com/SmugZombie/KeyRouter/releases/latest">latest release</a> and move it to <code>/Applications</code>. To build it instead, the script signs the app and helper, copies them to <code>/Applications</code> and starts KeyRouter:</p>
 <pre><code>git clone https://github.com/SmugZombie/KeyRouter.git
 cd KeyRouter
 ./build-app.sh install</code></pre></div></div>

@@ -14,13 +14,18 @@ How it works:
 
 A `CGEventTap` alone can't do this reliably, because events at that level don't say which physical keyboard sent them.
 
+## Download
+
+Get the notarized app from [Releases](https://github.com/SmugZombie/KeyRouter/releases/latest): unzip `KeyRouter-<version>.zip`, move **KeyRouter.app** to `/Applications`, open it, and follow [First run](#first-run). Requires macOS 13 or later.
+
 ## Build
 
-You need macOS 13 or later, Xcode or the Command Line Tools, and a **developer signing identity** (Developer ID Application or Apple Development). The helper refuses ad-hoc signed callers, so ad-hoc builds don't work.
+To build it yourself, you need macOS 13 or later, Xcode, and a **developer signing identity** (Developer ID Application or Apple Development). The helper refuses ad-hoc signed callers, so ad-hoc builds don't work.
 
 ```bash
 ./build-app.sh            # build into build/KeyRouter.app
 ./build-app.sh install    # build, copy to /Applications, relaunch
+./build-app.sh release    # notarized build and zip for a GitHub release (see the script for setup)
 ```
 
 The script picks the first Developer ID Application identity, then the first Apple Development one. To choose one:
