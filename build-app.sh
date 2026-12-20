@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Builds KeyRouter.app in ./build.  With "install", also copies it to /Applications and relaunches it:
+# Builds KeyRouter.app in ./build.
 #   ./build-app.sh            # build only
-#   ./build-app.sh install    # build, install, relaunch
+#   ./build-app.sh install    # build, copy to /Applications, relaunch
+#   ./build-app.sh release    # build with a secure timestamp, notarize, staple, and zip for a GitHub release
+#
+# Release mode needs a notarytool keychain profile (once):
+#   xcrun notarytool store-credentials KeyRouter --apple-id you@example.com --team-id TEAMID
+# It uses the profile named "KeyRouter"; set NOTARY_PROFILE to use another.
 #
 # The app carries a root helper (a launchd daemon) that only accepts the KeyRouter app signed by the same
 # Team ID, so the app must be signed with a real developer identity, not ad-hoc. By default the first
@@ -48,13 +53,31 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/LaunchDaemons/*.plist "$APP/Contents/Library/LaunchDaemons/"
 
 # Sign the helper first (with its own identifier), then the app around it.
-codesign --force --options runtime --timestamp=none --identifier com.omnilabs.KeyRouter.helper \
+# Notarization needs a secure timestamp. Local builds skip it: it needs the network and is slower.
+MODE="${1:-}"
+if [[ "$MODE" == "release" ]]; then TS="--timestamp"; else TS="--timestamp=none"; fi
+codesign --force --options runtime $TS --identifier com.omnilabs.KeyRouter.helper \
     --sign "$SIGN_IDENTITY" "$APP/Contents/MacOS/KeyRouterHelper"
-codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
+codesign --force --options runtime $TS --sign "$SIGN_IDENTITY" "$APP"
 codesign --verify --strict --verbose=1 "$APP"
 echo "Built $APP"
 
-if [[ "${1:-}" == "install" ]]; then
+if [[ "$MODE" == "release" ]]; then
+    VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
+    ZIP="build/KeyRouter-$VERSION.zip"
+    PROFILE="${NOTARY_PROFILE:-KeyRouter}"
+    rm -f "$ZIP"
+    ditto -c -k --keepParent "$APP" "$ZIP"
+    echo "Submitting $ZIP to Apple for notarization (usually a few minutes)…"
+    xcrun notarytool submit "$ZIP" --keychain-profile "$PROFILE" --wait
+    # Attach the ticket so Gatekeeper can check it offline, then zip the stapled app.
+    xcrun stapler staple "$APP"
+    spctl --assess --type execute --verbose=2 "$APP"
+    rm -f "$ZIP"
+    ditto -c -k --keepParent "$APP" "$ZIP"
+    shasum -a 256 "$ZIP"
+    echo "Release build ready: $ZIP"
+elif [[ "$MODE" == "install" ]]; then
     pkill -x KeyRouter 2>/dev/null && sleep 1 || true
     rm -rf /Applications/KeyRouter.app
     cp -R "$APP" /Applications/
