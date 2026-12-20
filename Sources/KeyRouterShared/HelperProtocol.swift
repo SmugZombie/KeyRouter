@@ -2,11 +2,11 @@ import Foundation
 
 public enum HelperConstants {
     /// Must match CFBundleIdentifier in Resources/Info.plist.
-    public static let appIdentifier = "com.example.KeyRouter"
-    public static let helperIdentifier = "com.example.KeyRouter.helper"
+    public static let appIdentifier = "com.omnilabs.KeyRouter"
+    public static let helperIdentifier = "com.omnilabs.KeyRouter.helper"
     /// launchd Label and MachServices name in Resources/LaunchDaemons/<plistName>.
-    public static let machServiceName = "com.example.KeyRouter.helper"
-    public static let plistName = "com.example.KeyRouter.helper.plist"
+    public static let machServiceName = "com.omnilabs.KeyRouter.helper"
+    public static let plistName = "com.omnilabs.KeyRouter.helper.plist"
     /// Passed as locationID when any keyboard with the vendor and product id should be matched.
     public static let anyLocation = -1
 }

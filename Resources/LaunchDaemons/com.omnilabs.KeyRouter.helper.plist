@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.example.KeyRouter.helper</string>
+    <string>com.omnilabs.KeyRouter.helper</string>
     <key>BundleProgram</key>
     <string>Contents/MacOS/KeyRouterHelper</string>
     <key>MachServices</key>
     <dict>
-        <key>com.example.KeyRouter.helper</key>
+        <key>com.omnilabs.KeyRouter.helper</key>
         <true/>
     </dict>
     <key>AssociatedBundleIdentifiers</key>
     <array>
-        <string>com.example.KeyRouter</string>
+        <string>com.omnilabs.KeyRouter</string>
     </array>
 </dict>
 </plist>

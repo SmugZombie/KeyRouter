@@ -36,7 +36,7 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/LaunchDaemons/*.plist "$APP/Contents/Library/LaunchDaemons/"
 
 # Sign the helper first (with its own identifier), then the app around it.
-codesign --force --options runtime --timestamp=none --identifier com.example.KeyRouter.helper \
+codesign --force --options runtime --timestamp=none --identifier com.omnilabs.KeyRouter.helper \
     --sign "$SIGN_IDENTITY" "$APP/Contents/MacOS/KeyRouterHelper"
 codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
 codesign --verify --strict --verbose=1 "$APP"

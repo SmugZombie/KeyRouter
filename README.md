@@ -9,7 +9,7 @@ How it works:
 1. macOS only lets **root** seize a keyboard, so KeyRouter has two parts:
    - **KeyRouterHelper**, a launchd daemon inside the app bundle (registered with `SMAppService.daemon`), runs as root. It matches the keyboard with `IOHIDManager` by VendorID and ProductID (plus LocationID when two identical keyboards are connected), opens it with `kIOHIDOptionsTypeSeizeDevice` so its keystrokes no longer reach the system, and forwards each HID usage to the app over XPC.
    - **KeyRouter.app**, the menu-bar app, runs as you. It looks each key up in your config, handles layers, and posts the output with `CGEvent(...).post(tap: .cghidEventTap)`.
-2. The helper only accepts connections from `com.example.KeyRouter` signed with the same Team ID as itself. When the app quits or crashes, the helper releases the keyboard at once.
+2. The helper only accepts connections from `com.omnilabs.KeyRouter` signed with the same Team ID as itself. When the app quits or crashes, the helper releases the keyboard at once.
 3. Keyboard keys (usage page 0x07) and Consumer Control keys (page 0x0C: media keys, volume knobs) are forwarded. Unmapped media keys are passed through as macOS media keys.
 
 A `CGEventTap` alone can't do this reliably, because events at that level don't say which physical keyboard sent them.
@@ -47,10 +47,10 @@ The icon is drawn by `tools/make-icon.swift`; run `swift tools/make-icon.swift` 
 
 To release the keyboard, turn off the toggle or quit the app. **Uninstall Helper** turns KeyRouter off and removes the daemon.
 
-Troubleshooting: the helper logs to the unified log under the subsystem `com.example.KeyRouter.helper`:
+Troubleshooting: the helper logs to the unified log under the subsystem `com.omnilabs.KeyRouter.helper`:
 
 ```bash
-/usr/bin/log show --last 10m --info --predicate 'subsystem == "com.example.KeyRouter.helper"'
+/usr/bin/log show --last 10m --info --predicate 'subsystem == "com.omnilabs.KeyRouter.helper"'
 ```
 
 ## Config
@@ -119,3 +119,7 @@ The config file is `~/Library/Application Support/KeyRouter/config.json`. `confi
 | `Sources/KeyRouterHelper/main.swift` | Root daemon: seizes the keyboard, forwards keys, verifies the caller's signature |
 | `Sources/KeyRouterShared/HelperProtocol.swift` | XPC protocols and identifiers shared by both |
 | `tools/make-icon.swift` | Draws the app icon |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
