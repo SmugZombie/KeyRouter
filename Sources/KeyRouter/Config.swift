@@ -155,9 +155,44 @@ enum ConfigStore {
         }
     }
 
-    static func revealInEditor() {
+    /// Checks config text the way load() would. Returns nil when it is valid, else a readable error.
+    static func validate(_ text: String) -> String? {
+        do {
+            _ = try JSONDecoder().decode(Config.self, from: Data(text.utf8))
+            return nil
+        } catch let e as DecodingError {
+            // Curly quotes come from "smart quotes" in editors such as TextEdit. They are fine inside a string
+            // (a text action may type them), but when the JSON doesn't parse they are the likely cause, and
+            // the parser would only report an odd byte. So name the problem and the line.
+            if case .dataCorrupted(let c) = e, c.codingPath.isEmpty,
+               let n = text.components(separatedBy: "\n").firstIndex(where: { line in
+                   line.contains { "\u{201C}\u{201D}\u{2018}\u{2019}".contains($0) }
+               }) {
+                return "Curly quotes on line \(n + 1). JSON needs straight quotes (\"), so retype them " +
+                    "(turn off smart quotes in other editors)."
+            }
+            return describe(e)
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    /// Writes config text after validating it. Throws with a readable message if it is invalid.
+    static func save(_ text: String) throws {
+        if let problem = validate(text) { throw ConfigError(message: problem) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: fileURL, options: .atomic)
+    }
+
+    static func openInTextEdit() {
         try? ensureExists()
-        NSWorkspace.shared.open(fileURL)
+        let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
+        NSWorkspace.shared.open([fileURL], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+    }
+
+    static func revealInFinder() {
+        try? ensureExists()
+        NSWorkspace.shared.activateFileViewerSelecting([fileURL])
     }
 
     private static func describe(_ e: DecodingError) -> String {
@@ -167,6 +202,10 @@ enum ConfigStore {
         switch e {
         case .dataCorrupted(let c):
             if let underlying = c.underlyingError as? ConfigError { return "\(path(c)): \(underlying.message)" }
+            if c.codingPath.isEmpty, let ns = c.underlyingError as NSError?,
+               let detail = ns.userInfo[NSDebugDescriptionErrorKey] as? String {
+                return "JSON syntax: \(detail)"
+            }
             return "\(path(c)): \(c.debugDescription)"
         case .keyNotFound(let k, let c): return "\(path(c)): missing \"\(k.stringValue)\""
         case .typeMismatch(_, let c), .valueNotFound(_, let c): return "\(path(c)): \(c.debugDescription)"

@@ -124,7 +124,7 @@ struct MenuView: View {
             }
 
             HStack {
-                Button("Edit Config…") { ConfigStore.revealInEditor() }
+                Button("Edit Config…") { ConfigEditor.shared.show() }
                 Button("Reload Config") { router.reloadConfig() }
                 Spacer()
                 Button("Rescan") { router.refreshKeyboards() }

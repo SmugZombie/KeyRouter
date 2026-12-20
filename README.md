@@ -43,7 +43,7 @@ The icon is drawn by `tools/make-icon.swift`; run `swift tools/make-icon.swift` 
 4. **Accessibility** (to send keys): click **Grant…** and switch on KeyRouter.
 5. Click **Check again**. The status should read **Routing <keyboard>**.
 6. Turn on **Learn mode** and press keys. Each key's config name (for example `f13`, `kp_7`, `media_volume_up` or `hid_0x87`) appears under **Last key** and in the **Keys seen** list, which is also saved to `~/Library/Application Support/KeyRouter/learned-keys.txt`.
-7. Click **Edit Config…**, add mappings, and click **Reload Config**.
+7. Click **Edit Config…**, add mappings in the built-in editor, and press **Save & Reload** (⌘S). The editor checks the config as you type and won't save a broken one.
 
 To release the keyboard, turn off the toggle or quit the app. **Uninstall Helper** turns KeyRouter off and removes the daemon.
 
@@ -118,6 +118,7 @@ The config file is `~/Library/Application Support/KeyRouter/config.json`. `confi
 | `HelperClient.swift` | Installs the helper daemon, XPC connection to it, helper updates |
 | `Permissions.swift` | Accessibility, launch at login, settings links |
 | `KeyRouterApp.swift` | SwiftUI menu-bar UI |
+| `ConfigEditor.swift` | Built-in config editor: live validation, Save & Reload |
 | `Sources/KeyRouterHelper/main.swift` | Root daemon: seizes the keyboard, forwards keys, verifies the caller's signature |
 | `Sources/KeyRouterShared/HelperProtocol.swift` | XPC protocols and identifiers shared by both |
 | `tools/make-icon.swift` | Draws the app icon |

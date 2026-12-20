@@ -82,7 +82,7 @@
   <article>
 <h1>KeyRouter guide: keys, actions and recipes</h1>
 <p>This guide lists every key name KeyRouter understands, every action a key can trigger, and ready-to-use recipes, such as a <strong>mute button for Microsoft Teams</strong>.</p>
-<p>Your config lives at <code class="long">~/Library/Application Support/KeyRouter/config.json</code>. After editing it, click <strong>Reload Config</strong> in the menu. If something is wrong, the menu shows the error in red.</p>
+<p>Your config lives at <code class="long">~/Library/Application Support/KeyRouter/config.json</code>. Click <strong>Edit Config…</strong> in the menu to open it in KeyRouter's built-in editor: it checks the config as you type and points to any mistake, and <strong>Save &amp; Reload</strong> (⌘S) applies it at once. If you edit the file in another app, click <strong>Reload Config</strong> afterwards. Turn off smart quotes there: JSON needs straight quotes.</p>
 <h2 id="how-a-mapping-works"><a class="anchor" href="#how-a-mapping-works">#</a>How a mapping works</h2>
 <p>Each line of a layer maps a <strong>source key</strong> (a key on the keyboard KeyRouter took over) to an <strong>action</strong>:</p>
 <pre><button class="copy" type="button">Copy</button><code>{
@@ -212,7 +212,7 @@
   }
 }</code></pre>
 <h2 id="troubleshooting"><a class="anchor" href="#troubleshooting">#</a>Troubleshooting</h2>
-<ul><li><strong>The menu shows a red config error.</strong> It names the problem, such as an unknown key name or a misplaced comma. Fix it and click <strong>Reload Config</strong>.</li><li><strong>Keys are read but nothing is sent.</strong> KeyRouter needs <strong>Accessibility</strong> permission to send keys. The menu shows a <strong>Grant…</strong> button if it's missing.</li><li><strong>An app shortcut does nothing.</strong> Check that the app is running and that the shortcut is right for your version of the app. Try it by hand first, with the app in front.</li><li><strong>A key doesn't show up in Learn mode.</strong> Some keys, such as Apple's <code>fn</code> key, never reach KeyRouter.</li></ul>
+<ul><li><strong>The config has an error.</strong> The editor (and the menu) name the problem, such as an unknown key name, a missing comma with its line number, or curly quotes. Fix it, then save.</li><li><strong>Keys are read but nothing is sent.</strong> KeyRouter needs <strong>Accessibility</strong> permission to send keys. The menu shows a <strong>Grant…</strong> button if it's missing.</li><li><strong>An app shortcut does nothing.</strong> Check that the app is running and that the shortcut is right for your version of the app. Try it by hand first, with the app in front.</li><li><strong>A key doesn't show up in Learn mode.</strong> Some keys, such as Apple's <code>fn</code> key, never reach KeyRouter.</li></ul>
   </article>
 </div>
 <footer><div class="wrap">KeyRouter guide · <a href="https://github.com/SmugZombie/KeyRouter/blob/main/GUIDE.md">View as Markdown</a> · <a href="./">Home</a></div></footer>

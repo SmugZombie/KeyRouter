@@ -2,7 +2,7 @@
 
 This guide lists every key name KeyRouter understands, every action a key can trigger, and ready-to-use recipes, such as a **mute button for Microsoft Teams**.
 
-Your config lives at `~/Library/Application Support/KeyRouter/config.json`. After editing it, click **Reload Config** in the menu. If something is wrong, the menu shows the error in red.
+Your config lives at `~/Library/Application Support/KeyRouter/config.json`. Click **Edit Config…** in the menu to open it in KeyRouter's built-in editor: it checks the config as you type and points to any mistake, and **Save & Reload** (⌘S) applies it at once. If you edit the file in another app, click **Reload Config** afterwards. Turn off smart quotes there: JSON needs straight quotes.
 
 ## How a mapping works
 
@@ -255,7 +255,7 @@ Hold `kp_0` and the numpad becomes a meeting pad. Let go, and it types numbers a
 
 ## Troubleshooting
 
-- **The menu shows a red config error.** It names the problem, such as an unknown key name or a misplaced comma. Fix it and click **Reload Config**.
+- **The config has an error.** The editor (and the menu) name the problem, such as an unknown key name, a missing comma with its line number, or curly quotes. Fix it, then save.
 - **Keys are read but nothing is sent.** KeyRouter needs **Accessibility** permission to send keys. The menu shows a **Grant…** button if it's missing.
 - **An app shortcut does nothing.** Check that the app is running and that the shortcut is right for your version of the app. Try it by hand first, with the app in front.
 - **A key doesn't show up in Learn mode.** Some keys, such as Apple's `fn` key, never reach KeyRouter.
