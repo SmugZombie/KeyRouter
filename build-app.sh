@@ -5,12 +5,24 @@
 #
 # The app carries a root helper (a launchd daemon) that only accepts the KeyRouter app signed by the same
 # Team ID, so the app must be signed with a real developer identity, not ad-hoc. By default the first
-# "Developer ID Application" identity is used, then the first "Apple Development" one. To choose:
+# "Developer ID Application" identity is used, then the first "Apple Development" one, unless
+# .signing-identity names one (see below). To choose for one build:
 #   SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" ./build-app.sh
 # A stable identity also keeps the Accessibility permission across rebuilds.
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# A pinned identity, kept out of git: echo "Developer ID Application: Name (TEAMID)" > .signing-identity
+# Pinning keeps the signature, and with it the macOS permissions, the same on every build.
+if [[ -z "${SIGN_IDENTITY:-}" && -f .signing-identity ]]; then
+    SIGN_IDENTITY=$(head -1 .signing-identity)
+    if ! security find-identity -v -p codesigning | grep -qF "\"$SIGN_IDENTITY\""; then
+        echo "error: the identity in .signing-identity is not in your keychain (missing or expired):" >&2
+        echo "  $SIGN_IDENTITY" >&2
+        echo "Signing with another identity would reset KeyRouter's permissions, so stopping here." >&2
+        exit 1
+    fi
+fi
 if [[ -z "${SIGN_IDENTITY:-}" ]]; then
     ids=$(security find-identity -v -p codesigning)
     SIGN_IDENTITY=$(sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' <<<"$ids" | head -1)

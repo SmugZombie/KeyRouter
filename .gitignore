@@ -7,3 +7,6 @@ DerivedData/
 
 # macOS
 .DS_Store
+
+# Local signing identity for build-app.sh
+.signing-identity
