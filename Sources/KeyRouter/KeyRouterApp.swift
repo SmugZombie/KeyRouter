@@ -154,6 +154,10 @@ struct MenuView: View {
             router.refreshPermissions()
             router.refreshKeyboards()
         }
+        // While the menu is open, pick up permission changes made in System Settings without a click.
+        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
+            router.refreshPermissions()
+        }
     }
 
     private func permissionRow(_ title: String, button: String = "Grant…", action: @escaping () -> Void) -> some View {
