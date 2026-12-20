@@ -4,6 +4,8 @@ A macOS menu-bar app that takes over **one specific keyboard** and remaps its ke
 
 Website: https://smugzombie.github.io/KeyRouter/ · **[Guide: every key, action and recipe](GUIDE.md)** (for example a Teams mute button)
 
+**On Windows?** [KeyRouter for Windows](https://github.com/SmugZombie/KeyRouter-Windows) (preview) uses the same config file, so you can copy it between a Mac and a PC. See [Sharing a config with Windows](GUIDE.md#sharing-a-config-with-windows).
+
 How it works:
 
 1. macOS only lets **root** seize a keyboard, so KeyRouter has two parts:
@@ -17,6 +19,8 @@ A `CGEventTap` alone can't do this reliably, because events at that level don't 
 ## Download
 
 Get the notarized app from [Releases](https://github.com/SmugZombie/KeyRouter/releases/latest): unzip `KeyRouter-<version>.zip`, move **KeyRouter.app** to `/Applications`, open it, and follow [First run](#first-run). Requires macOS 13 or later.
+
+For Windows, see [KeyRouter for Windows](https://github.com/SmugZombie/KeyRouter-Windows).
 
 ## Build
 

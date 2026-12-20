@@ -216,14 +216,15 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">macOS menu-bar app · open source</span>
+        <span class="eyebrow">macOS menu-bar app · Windows preview · open source</span>
         <h1>Give <em>one keyboard</em> its own job.</h1>
         <p class="lede">KeyRouter takes over a single keyboard, such as a numpad, a macro pad or a spare half-keyboard, and remaps every key on it. Your main keyboard keeps typing exactly as before.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/SmugZombie/KeyRouter/releases/latest">Download for macOS</a>
+          <a class="btn" href="https://github.com/SmugZombie/KeyRouter-Windows">Windows version (preview)</a>
           <a class="btn" href="https://github.com/SmugZombie/KeyRouter">View source on GitHub</a>
         </div>
-        <p class="req">Free and open source (MIT). Notarized by Apple. Requires macOS 13 or later.</p>
+        <p class="req">Free and open source (MIT). Notarized by Apple. Requires macOS 13 or later. The Windows version reads the same config file.</p>
       </div>
 
       <div aria-hidden="true">
@@ -378,6 +379,7 @@ cd KeyRouter
         <div class="step"><div><h3>Grant two permissions</h3><p><b>Input Monitoring</b> for <code>KeyRouterHelper</code>: the <b>Grant…</b> button shows it in Finder, so you can drag it into the list. <b>Accessibility</b> for KeyRouter, so it can send keys. Then click <b>Check again</b>.</p></div></div>
         <div class="step"><div><h3>Learn, map, reload</h3><p>Turn on <b>Learn mode</b>, press keys to see their names, add mappings with <b>Edit Config…</b>, and press <b>⌘S</b> to save and reload.</p></div></div>
       </div>
+      <p class="sub"><b>On Windows?</b> <a href="https://github.com/SmugZombie/KeyRouter-Windows">KeyRouter for Windows</a> is an early preview that uses the same config file, so you can copy <code>config.json</code> between a Mac and a PC. Mappings that should differ go in a <code>platforms</code> section: see <a href="guide.html#sharing-a-config-with-windows">Sharing a config with Windows</a>.</p>
     </div>
   </section>
 </main>
@@ -386,7 +388,7 @@ cd KeyRouter
   <div class="wrap">
     <img src="assets/icon.png" alt="">
     <span>KeyRouter. A per-keyboard remapper for macOS.</span>
-    <span class="right"><a href="https://github.com/SmugZombie/KeyRouter">Source on GitHub</a> · <a href="guide.html">Guide</a> · <a href="https://github.com/SmugZombie/KeyRouter#readme">Documentation</a></span>
+    <span class="right"><a href="https://github.com/SmugZombie/KeyRouter">Source on GitHub</a> · <a href="guide.html">Guide</a> · <a href="https://github.com/SmugZombie/KeyRouter#readme">Documentation</a> · <a href="https://github.com/SmugZombie/KeyRouter-Windows">Windows version</a></span>
   </div>
 </footer>
 
