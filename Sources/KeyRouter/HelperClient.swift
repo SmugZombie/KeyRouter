@@ -46,6 +46,14 @@ final class HelperClient: NSObject, HelperClientProtocol {
 
     func openApprovalSettings() { SMAppService.openSystemSettingsLoginItems() }
 
+    /// Registered with launchd, whether or not the user has approved it yet.
+    var isInstalled: Bool {
+        switch service.status {
+        case .enabled, .requiresApproval: return true
+        default: return false
+        }
+    }
+
     /// Removes the daemon. Used by "Uninstall Helper".
     func uninstall() {
         disconnect()

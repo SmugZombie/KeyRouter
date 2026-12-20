@@ -139,8 +139,13 @@ struct MenuView: View {
             HStack {
                 Button("Quit KeyRouter") { NSApp.terminate(nil) }
                 Spacer()
-                Button("Uninstall Helper") { router.uninstallHelper() }
-                    .help("Turns KeyRouter off and removes its background helper")
+                if router.helperInstalled {
+                    Button("Uninstall Helper") { router.uninstallHelper() }
+                        .help("Turns KeyRouter off and removes its background helper")
+                } else {
+                    Text("Helper not installed").font(.caption).foregroundStyle(.secondary)
+                        .help("It is installed when you turn on Take over this keyboard")
+                }
             }
         }
         .padding(14)

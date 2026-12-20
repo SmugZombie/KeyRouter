@@ -63,6 +63,8 @@ final class HIDKeyboardRouter: ObservableObject {
     @Published private(set) var configError: String?
     /// The root helper is registered but the user has not approved it in Login Items yet.
     @Published private(set) var helperNeedsApproval = false
+    /// The root helper is registered with launchd. Drives the "Uninstall Helper" button.
+    @Published private(set) var helperInstalled = false
     /// The helper reported that macOS has not granted it Input Monitoring.
     @Published private(set) var helperNeedsInputMonitoring = false
     @Published private(set) var canPostEvents = false
@@ -125,6 +127,7 @@ final class HIDKeyboardRouter: ObservableObject {
     }
 
     func refreshPermissions() {
+        helperInstalled = helper.isInstalled
         canPostEvents = Permissions.postEvents
     }
 
@@ -181,6 +184,7 @@ final class HIDKeyboardRouter: ObservableObject {
         guard let sel = selection else { return }
         if !canPostEvents { Permissions.requestPostEvents() }
 
+        defer { helperInstalled = helper.isInstalled }
         switch helper.ensureInstalled() {
         case .ready:
             helperNeedsApproval = false
@@ -323,7 +327,9 @@ final class HIDKeyboardRouter: ObservableObject {
         setEnabled(false)
         helper.uninstall()
         helperNeedsApproval = false
-        status = "Helper removed"
+        helperNeedsInputMonitoring = false
+        helperInstalled = helper.isInstalled
+        status = helperInstalled ? "Could not remove the helper" : "Helper removed"
     }
 
     private static func from(_ ctx: UnsafeMutableRawPointer?) -> HIDKeyboardRouter {
