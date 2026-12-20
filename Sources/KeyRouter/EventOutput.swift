@@ -79,6 +79,12 @@ final class ActionRunner {
     private func perform(_ action: Action) {
         switch action {
         case .keystroke(let combo): output.tap(combo)
+        case .media(let key):
+            output.media(key, down: true)
+            usleep(5_000)
+            output.media(key, down: false)
+        case .appShortcut(let app, let combo, let returnToPrevious):
+            sendShortcut(combo, to: app, returnToPrevious: returnToPrevious)
         case .text(let s): output.type(s)
         case .delay(let ms): usleep(useconds_t(max(0, ms)) * 1000)
         case .macro(let steps): steps.forEach(perform)
@@ -98,6 +104,57 @@ final class ActionRunner {
         case .layer, .toggleLayer, .swallow:
             break
         }
+    }
+
+    /// Brings a running app to the front, sends it a shortcut, then switches back to the app that was in front.
+    /// For apps whose shortcuts only work while they are focused, such as Teams' mute (cmd+shift+m).
+    /// Does nothing when the app isn't running, so a mute button never starts Teams by accident.
+    /// Runs on the action queue; app switching happens on the main thread.
+    private func sendShortcut(_ combo: KeyCombo, to app: String, returnToPrevious: Bool) {
+        var target: NSRunningApplication?
+        var previous: NSRunningApplication?
+        DispatchQueue.main.sync {
+            target = Self.runningApp(app)
+            previous = NSWorkspace.shared.frontmostApplication
+        }
+        guard let target, let targetURL = target.bundleURL else {
+            NSLog("KeyRouter: app_shortcut: \(app) is not running")
+            return
+        }
+        let alreadyFront = previous?.processIdentifier == target.processIdentifier
+        if !alreadyFront {
+            DispatchQueue.main.async { Self.activate(targetURL) }
+            // Wait up to 1.5 s for it to come to the front.
+            for _ in 0..<30 {
+                usleep(50_000)
+                var front = false
+                DispatchQueue.main.sync { front = NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier }
+                if front { break }
+            }
+            usleep(150_000) // let its window take focus
+        }
+        output.tap(combo)
+        if returnToPrevious, !alreadyFront, let back = previous?.bundleURL {
+            usleep(150_000)
+            DispatchQueue.main.async { Self.activate(back) }
+        }
+    }
+
+    /// Activating through Launch Services works from a background menu-bar app, unlike NSRunningApplication.activate.
+    private static func activate(_ url: URL) {
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.activates = true
+        NSWorkspace.shared.openApplication(at: url, configuration: cfg)
+    }
+
+    /// Finds a running app by bundle id ("com.microsoft.teams2"), name ("Microsoft Teams") or path.
+    private static func runningApp(_ app: String) -> NSRunningApplication? {
+        let apps = NSWorkspace.shared.runningApplications
+        let path = (app as NSString).expandingTildeInPath
+        let name = app.hasSuffix(".app") ? String(app.dropLast(4)) : app
+        return apps.first { $0.bundleIdentifier?.caseInsensitiveCompare(app) == .orderedSame }
+            ?? apps.first { $0.localizedName?.caseInsensitiveCompare(name) == .orderedSame }
+            ?? apps.first { $0.bundleURL?.path == path }
     }
 
     private static func launch(_ app: String) {

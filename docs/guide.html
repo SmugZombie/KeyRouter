@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: keys, actions and recipes · KeyRouter</title>
+<meta name="description" content="Every key name and action KeyRouter supports, with recipes such as a Microsoft Teams mute button.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- Generated from GUIDE.md by tools/make-guide-page.py. Edit GUIDE.md, then rerun the script. -->
+<style>
+  :root { --bg:#0f1428; --panel:#1b2340; --line:rgba(255,255,255,.09); --text:#e8ecf6; --muted:#9aa5c4; --accent:#5ee6d0;
+          --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:76px; }
+  body { margin:0; font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--text);
+         background:radial-gradient(900px 500px at 0% 0%,rgba(42,58,120,.5),transparent 60%),var(--bg); -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  header { position:sticky; top:0; z-index:10; backdrop-filter:blur(12px); background:rgba(15,20,40,.78); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; gap:20px; height:60px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:650; color:var(--text); font-size:17px; }
+  .brand img { width:30px; height:30px; } .brand:hover { text-decoration:none; }
+  header nav { margin-left:auto; display:flex; gap:22px; font-size:14px; } header nav a { color:var(--muted); }
+  .layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:48px; padding-top:40px; padding-bottom:80px; }
+  aside { position:sticky; top:84px; align-self:start; max-height:calc(100vh - 100px); overflow:auto; font-size:14px; }
+  aside .label { font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  aside a { display:block; color:var(--muted); padding:4px 0 4px 10px; border-left:2px solid transparent; }
+  aside a.l3 { padding-left:22px; font-size:13px; }
+  aside a:hover, aside a.on { color:var(--text); border-left-color:var(--accent); text-decoration:none; }
+  article { min-width:0; max-width:820px; }
+  h1 { font-size:clamp(32px,4.4vw,46px); line-height:1.1; letter-spacing:-.02em; margin:0 0 16px; }
+  h2 { font-size:28px; letter-spacing:-.015em; margin:56px 0 12px; padding-top:20px; border-top:1px solid var(--line); }
+  h3 { font-size:19px; margin:36px 0 8px; }
+  h2, h3 { position:relative; }
+  .anchor { position:absolute; left:-22px; color:var(--muted); opacity:0; font-weight:400; }
+  h2:hover .anchor, h3:hover .anchor { opacity:1; text-decoration:none; }
+  p, li { color:#c9d1e6; } strong { color:var(--text); }
+  ul { padding-left:22px; } li { margin:4px 0; }
+  code { font-family:var(--mono); font-size:.86em; background:rgba(94,230,208,.08); color:var(--accent); padding:1px 6px; border-radius:5px; }
+  pre { position:relative; margin:14px 0 20px; background:#0b1022; border:1px solid var(--line); border-radius:12px; padding:18px 20px; overflow:auto; font-size:13.5px; line-height:1.6; }
+  pre code { background:none; color:#d7def0; padding:0; font-size:inherit; }
+  .tok-k { color:#8fb4ff; } .tok-s { color:#5ee6d0; } .tok-b { color:#f7b267; }
+  .copy { position:absolute; top:10px; right:10px; font:600 12px -apple-system,sans-serif; color:var(--muted); background:rgba(255,255,255,.07);
+          border:1px solid var(--line); border-radius:7px; padding:4px 10px; cursor:pointer; opacity:0; transition:opacity .15s; }
+  pre:hover .copy, .copy:focus-visible { opacity:1; } .copy.done { color:var(--accent); }
+  .table { overflow-x:auto; margin:14px 0 20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  th { color:var(--muted); font-size:13px; font-weight:600; }
+  td code { white-space:nowrap; } td code.long { white-space:normal; overflow-wrap:anywhere; }
+  td:first-child { white-space:nowrap; }
+  footer { border-top:1px solid var(--line); padding:30px 0 44px; color:var(--muted); font-size:14px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside { display:none; } header nav { display:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="">KeyRouter</a>
+  <nav><a href="./#features">Features</a><a href="./#demo">Try it</a><a href="guide.html" style="color:var(--text)">Guide</a><a href="./#install">Install</a><a href="https://github.com/SmugZombie/KeyRouter">GitHub</a></nav>
+</div></header>
+<div class="wrap layout">
+  <aside><div class="label">On this page</div>
+    <a class="l2" href="#how-a-mapping-works">How a mapping works</a>
+    <a class="l2" href="#source-keys-what-you-can-press">Source keys: what you can press</a>
+    <a class="l3" href="#chords-on-the-source-side">Chords on the source side</a>
+    <a class="l2" href="#output-keys-what-you-can-send">Output keys: what you can send</a>
+    <a class="l2" href="#actions">Actions</a>
+    <a class="l2" href="#recipes">Recipes</a>
+    <a class="l3" href="#microsoft-teams-mute-and-unmute">Microsoft Teams: mute and unmute</a>
+    <a class="l3" href="#zoom-mute-and-video">Zoom: mute and video</a>
+    <a class="l3" href="#google-meet-in-a-browser">Google Meet in a browser</a>
+    <a class="l3" href="#mute-the-microphone-for-every-app">Mute the microphone for every app</a>
+    <a class="l3" href="#speaker-volume-and-media-controls">Speaker volume and media controls</a>
+    <a class="l3" href="#useful-macos-shortcuts">Useful macOS shortcuts</a>
+    <a class="l3" href="#launch-apps-open-sites-type-snippets">Launch apps, open sites, type snippets</a>
+    <a class="l3" href="#a-macro-open-terminal-with-spotlight">A macro: open Terminal with Spotlight</a>
+    <a class="l3" href="#numpad-as-navigation-keys-num-lock-layer">Numpad as navigation keys (Num Lock layer)</a>
+    <a class="l3" href="#a-hold-key-for-a-second-set-of-functions">A hold key for a second set of functions</a>
+    <a class="l2" href="#troubleshooting">Troubleshooting</a>
+  </aside>
+  <article>
+<h1>KeyRouter guide: keys, actions and recipes</h1>
+<p>This guide lists every key name KeyRouter understands, every action a key can trigger, and ready-to-use recipes, such as a <strong>mute button for Microsoft Teams</strong>.</p>
+<p>Your config lives at <code class="long">~/Library/Application Support/KeyRouter/config.json</code>. After editing it, click <strong>Reload Config</strong> in the menu. If something is wrong, the menu shows the error in red.</p>
+<h2 id="how-a-mapping-works"><a class="anchor" href="#how-a-mapping-works">#</a>How a mapping works</h2>
+<p>Each line of a layer maps a <strong>source key</strong> (a key on the keyboard KeyRouter took over) to an <strong>action</strong>:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;passThroughUnmapped&quot;</span>: <span class="tok-b">true</span>,
+  <span class="tok-k">&quot;layers&quot;</span>: {
+    <span class="tok-k">&quot;base&quot;</span>: {
+      <span class="tok-k">&quot;kp_multiply&quot;</span>: <span class="tok-s">&quot;media_mute&quot;</span>,
+      <span class="tok-k">&quot;f13&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;launch&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;Safari&quot;</span> }
+    }
+  }
+}</code></pre>
+<ul><li><strong><code>passThroughUnmapped</code></strong>: <code>true</code> lets keys you didn't map type normally. <code>false</code> makes them do nothing, which suits a dedicated macro pad.</li><li><strong><code>layers</code></strong>: <code>base</code> is always active. Other layers are switched on by a <code>layer</code> or <code>toggle_layer</code> key. A key is looked up in the active layer first, then in <code>base</code>.</li><li><strong>Not sure what a key is called?</strong> Turn on <strong>Learn mode</strong> and press it. Its name appears under <strong>Last key</strong> and in the <strong>Keys seen</strong> list.</li></ul>
+<h2 id="source-keys-what-you-can-press"><a class="anchor" href="#source-keys-what-you-can-press">#</a>Source keys: what you can press</h2>
+<p>Use these names on the left side of a mapping. They are the same as the names Learn mode shows.</p>
+<div class="table"><table><thead><tr><th>Group</th><th>Names</th></tr></thead><tbody><tr><td>Letters</td><td><code>a</code> to <code>z</code></td></tr><tr><td>Digits (top row)</td><td><code>0</code> to <code>9</code></td></tr><tr><td>Punctuation</td><td><code>minus</code> <code>equal</code> <code>left_bracket</code> <code>right_bracket</code> <code>backslash</code> <code>semicolon</code> <code>quote</code> <code>grave</code> <code>comma</code> <code>period</code> <code>slash</code> <code>non_us_backslash</code> <code>non_us_hash</code></td></tr><tr><td>Typing</td><td><code>return</code> <code>escape</code> <code>backspace</code> <code>tab</code> <code>space</code> <code>caps_lock</code></td></tr><tr><td>Navigation</td><td><code>insert</code> <code>home</code> <code>end</code> <code>page_up</code> <code>page_down</code> <code>forward_delete</code> <code>up</code> <code>down</code> <code>left</code> <code>right</code></td></tr><tr><td>Function keys</td><td><code>f1</code> to <code>f24</code></td></tr><tr><td>PC keys</td><td><code>print_screen</code> <code>scroll_lock</code> <code>pause</code> <code>application</code> <code>power</code></td></tr><tr><td>Numpad</td><td><code>num_lock</code> <code>kp_0</code> to <code>kp_9</code> <code>kp_decimal</code> <code>kp_plus</code> <code>kp_minus</code> <code>kp_multiply</code> <code>kp_divide</code> <code>kp_enter</code> <code>kp_equal</code></td></tr><tr><td>Modifiers</td><td><code>left_ctrl</code> <code>right_ctrl</code> <code>left_shift</code> <code>right_shift</code> <code>left_alt</code> <code>right_alt</code> <code>left_cmd</code> <code>right_cmd</code></td></tr><tr><td>Volume (keyboard page)</td><td><code>mute</code> <code>volume_up</code> <code>volume_down</code></td></tr><tr><td>Media keys and knobs</td><td><code>media_mute</code> <code>media_volume_up</code> <code>media_volume_down</code> <code>media_play_pause</code> <code>media_next</code> <code>media_previous</code> <code>media_fast_forward</code> <code>media_rewind</code> <code>brightness_up</code> <code>brightness_down</code></td></tr><tr><td>Anything else</td><td><code>hid_0xNN</code> for an unnamed keyboard key, <code>consumer_0xNN</code> for an unnamed media key or knob (Learn mode shows the exact code)</td></tr></tbody></table></div>
+<p><strong>Aliases</strong> you can use instead: <code>enter</code> (return), <code>esc</code> (escape), <code>delete</code> or <code>bksp</code> (backspace), <code>del</code> (forward_delete), <code>ins</code> (insert), <code>pgup</code>, <code>pgdn</code>, <code>capslock</code>, <code>spacebar</code>, <code>ctrl</code>, <code>shift</code>, <code>alt</code>, <code>opt</code>, <code>option</code>, <code>cmd</code>, <code>command</code> (the left modifiers), and the symbols <code>-</code> <code>=</code> <code>[</code> <code>]</code> <code>\</code> <code>;</code> <code>&#x27;</code> <code>`</code> <code>,</code> <code>.</code> <code>/</code>.</p>
+<h3 id="chords-on-the-source-side"><a class="anchor" href="#chords-on-the-source-side">#</a>Chords on the source side</h3>
+<p>A source can include modifiers held <strong>on the same keyboard</strong>, such as <code>&quot;shift+kp_1&quot;</code>. A chord match wins over the plain key. Modifiers held on your <em>other</em> keyboards don't count, because KeyRouter only sees the keyboard it took over.</p>
+<h2 id="output-keys-what-you-can-send"><a class="anchor" href="#output-keys-what-you-can-send">#</a>Output keys: what you can send</h2>
+<p>Any source name can also be sent, with these exceptions and notes:</p>
+<ul><li><strong>Can't be sent:</strong> <code>f21</code> to <code>f24</code>, <code>application</code>, <code>power</code>, and <code>hid_0x…</code>/<code>consumer_0x…</code> codes. macOS has no key for them.</li><li><strong>Media keys</strong> (<code>media_*</code>, <code>brightness_up</code>, <code>brightness_down</code>, and <code>mute</code>, <code>volume_up</code>, <code>volume_down</code>) are sent as real media keys, exactly like the keys on an Apple keyboard. They can't be combined with modifiers.</li><li><strong>PC keys</strong> are sent the way macOS treats them on PC keyboards: <code>print_screen</code> = F13, <code>scroll_lock</code> = F14, <code>pause</code> = F15, <code>insert</code> = Help, <code>num_lock</code> = Clear.</li><li><code>home</code> and <code>end</code> on a Mac scroll to the top and bottom of a document. For line start and end, send <code>cmd+left</code> and <code>cmd+right</code>.</li></ul>
+<p><strong>Modifiers</strong> for output combos: <code>ctrl</code> (also <code>control</code>, <code>^</code>), <code>alt</code> (also <code>opt</code>, <code>option</code>, <code>⌥</code>), <code>shift</code> (<code>⇧</code>), <code>cmd</code> (also <code>command</code>, <code>⌘</code>). Join them with <code>+</code>, in any order: <code>&quot;cmd+shift+4&quot;</code>, <code>&quot;ctrl+alt+right&quot;</code>.</p>
+<h2 id="actions"><a class="anchor" href="#actions">#</a>Actions</h2>
+<div class="table"><table><thead><tr><th>Action</th><th>Form</th><th>What it does</th></tr></thead><tbody><tr><td>Keystroke</td><td><code>&quot;cmd+c&quot;</code> or <code class="long">{ &quot;type&quot;: &quot;keystroke&quot;, &quot;key&quot;: &quot;cmd+c&quot; }</code></td><td>Sends a key or combo. Held keys auto-repeat with your system repeat settings.</td></tr><tr><td>Media key</td><td><code>&quot;media_play_pause&quot;</code> or <code class="long">{ &quot;type&quot;: &quot;media&quot;, &quot;key&quot;: &quot;volume_up&quot; }</code></td><td>Sends a media key.</td></tr><tr><td>App shortcut</td><td><code class="long">{ &quot;type&quot;: &quot;app_shortcut&quot;, &quot;app&quot;: &quot;com.microsoft.teams2&quot;, &quot;key&quot;: &quot;cmd+shift+m&quot; }</code></td><td>Brings a <strong>running</strong> app to the front, sends the shortcut, then switches back to where you were. Does nothing if the app isn't running. Add <code>&quot;return&quot;: false</code> to stay in the app.</td></tr><tr><td>Type text</td><td><code class="long">{ &quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Best regards,\n&quot; }</code></td><td>Types any Unicode text, on any keyboard layout. <code>\n</code> presses Return.</td></tr><tr><td>Launch app</td><td><code class="long">{ &quot;type&quot;: &quot;launch&quot;, &quot;app&quot;: &quot;Safari&quot; }</code></td><td>Opens or switches to an app: a name, a bundle id (<code>com.apple.Safari</code>) or a path.</td></tr><tr><td>Open</td><td><code class="long">{ &quot;type&quot;: &quot;open&quot;, &quot;url&quot;: &quot;https://example.com&quot; }</code></td><td>Opens a URL, a file or a folder (<code>~/Downloads</code>).</td></tr><tr><td>Shell</td><td><code class="long">{ &quot;type&quot;: &quot;shell&quot;, &quot;command&quot;: &quot;say hi&quot; }</code></td><td>Runs a command with <code>zsh -lc</code>, in the background.</td></tr><tr><td>Macro</td><td><code class="long">{ &quot;type&quot;: &quot;macro&quot;, &quot;steps&quot;: [ … ] }</code></td><td>Runs actions in order. Steps can be any action above, plus delays.</td></tr><tr><td>Delay</td><td><code class="long">{ &quot;type&quot;: &quot;delay&quot;, &quot;ms&quot;: 200 }</code></td><td>Waits, inside a macro.</td></tr><tr><td>Hold layer</td><td><code class="long">{ &quot;type&quot;: &quot;layer&quot;, &quot;layer&quot;: &quot;nav&quot; }</code></td><td>Activates a layer while the key is held.</td></tr><tr><td>Toggle layer</td><td><code class="long">{ &quot;type&quot;: &quot;toggle_layer&quot;, &quot;layer&quot;: &quot;nav&quot; }</code></td><td>Switches a layer on or off. The menu shows the active layer.</td></tr><tr><td>Disable</td><td><code>{ &quot;type&quot;: &quot;none&quot; }</code></td><td>The key does nothing.</td></tr></tbody></table></div>
+<h2 id="recipes"><a class="anchor" href="#recipes">#</a>Recipes</h2>
+<p>Each recipe shows the lines to put inside a layer, usually <code>base</code>. Replace the source key (<code>kp_multiply</code>, <code>f13</code>, …) with any key from your keyboard.</p>
+<h3 id="microsoft-teams-mute-and-unmute"><a class="anchor" href="#microsoft-teams-mute-and-unmute">#</a>Microsoft Teams: mute and unmute</h3>
+<p>Teams on the Mac has no global shortcuts: <strong>⌘⇧M</strong> only toggles your microphone while Teams is the frontmost app. The <code>app_shortcut</code> action handles that. It brings Teams forward, presses ⌘⇧M and switches straight back to the app you were in.</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;kp_multiply&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+m&quot;</span> }
+}</code></pre>
+<p>More Teams buttons, using the same pattern:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;kp_divide&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+o&quot;</span> },
+  <span class="tok-k">&quot;kp_minus&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+k&quot;</span> },
+  <span class="tok-k">&quot;kp_enter&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+h&quot;</span> }
+}</code></pre>
+<div class="table"><table><thead><tr><th>Teams shortcut</th><th>Does</th></tr></thead><tbody><tr><td><code>cmd+shift+m</code></td><td>Mute or unmute the microphone</td></tr><tr><td><code>cmd+shift+o</code></td><td>Turn the camera on or off</td></tr><tr><td><code>cmd+shift+k</code></td><td>Raise or lower your hand</td></tr><tr><td><code>cmd+shift+h</code></td><td>Leave the call</td></tr></tbody></table></div>
+<p>Notes:</p>
+<ul><li><code>com.microsoft.teams2</code> is the current Teams app. Classic Teams is <code>com.microsoft.teams</code>. You can also write the name, <code>&quot;Microsoft Teams&quot;</code>.</li><li>Shortcuts can change between Teams versions. In Teams, press <strong>⌘.</strong> to see the current list.</li><li>Teams briefly comes to the front and goes back. That's how the shortcut gets to it.</li></ul>
+<h3 id="zoom-mute-and-video"><a class="anchor" href="#zoom-mute-and-video">#</a>Zoom: mute and video</h3>
+<p>Zoom has its own global shortcuts. In <strong>Zoom → Settings → Keyboard Shortcuts</strong>, tick <strong>Enable Global Shortcut</strong> next to <em>Mute/Unmute My Audio</em>. Then a plain keystroke works from any app, without switching windows:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;kp_multiply&quot;</span>: <span class="tok-s">&quot;cmd+shift+a&quot;</span>,
+  <span class="tok-k">&quot;kp_divide&quot;</span>: <span class="tok-s">&quot;cmd+shift+v&quot;</span>
+}</code></pre>
+<p>Without global shortcuts, use <code>app_shortcut</code> with <code>&quot;app&quot;: &quot;us.zoom.xos&quot;</code>.</p>
+<h3 id="google-meet-in-a-browser"><a class="anchor" href="#google-meet-in-a-browser">#</a>Google Meet in a browser</h3>
+<p>Meet's <strong>⌘D</strong> (microphone) and <strong>⌘E</strong> (camera) only work while the Meet tab is the active tab in the browser. If it is:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;kp_multiply&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;Google Chrome&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+d&quot;</span> }
+}</code></pre>
+<h3 id="mute-the-microphone-for-every-app"><a class="anchor" href="#mute-the-microphone-for-every-app">#</a>Mute the microphone for every app</h3>
+<p>This mutes the Mac's input itself, so it works for any call app. The call app won't show a muted icon, because to it the microphone just went silent. Press again to restore the input level to 75%.</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;pause&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;shell&quot;</span>, <span class="tok-k">&quot;command&quot;</span>: <span class="tok-s">&quot;osascript -e &#x27;if input volume of (get volume settings) = 0 then&#x27; -e &#x27;set volume input volume 75&#x27; -e &#x27;else&#x27; -e &#x27;set volume input volume 0&#x27; -e &#x27;end if&#x27;&quot;</span> }
+}</code></pre>
+<h3 id="speaker-volume-and-media-controls"><a class="anchor" href="#speaker-volume-and-media-controls">#</a>Speaker volume and media controls</h3>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;kp_plus&quot;</span>: <span class="tok-s">&quot;volume_up&quot;</span>,
+  <span class="tok-k">&quot;kp_minus&quot;</span>: <span class="tok-s">&quot;volume_down&quot;</span>,
+  <span class="tok-k">&quot;kp_multiply&quot;</span>: <span class="tok-s">&quot;media_mute&quot;</span>,
+  <span class="tok-k">&quot;kp_enter&quot;</span>: <span class="tok-s">&quot;media_play_pause&quot;</span>,
+  <span class="tok-k">&quot;kp_6&quot;</span>: <span class="tok-s">&quot;media_next&quot;</span>,
+  <span class="tok-k">&quot;kp_4&quot;</span>: <span class="tok-s">&quot;media_previous&quot;</span>
+}</code></pre>
+<p>Holding a volume key repeats it, just like on an Apple keyboard. Unmapped media keys and knobs on your keyboard already pass through as media keys, so they work without any config.</p>
+<h3 id="useful-macos-shortcuts"><a class="anchor" href="#useful-macos-shortcuts">#</a>Useful macOS shortcuts</h3>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;print_screen&quot;</span>: <span class="tok-s">&quot;cmd+shift+4&quot;</span>,
+  <span class="tok-k">&quot;scroll_lock&quot;</span>: <span class="tok-s">&quot;cmd+shift+5&quot;</span>,
+  <span class="tok-k">&quot;insert&quot;</span>: <span class="tok-s">&quot;cmd+space&quot;</span>,
+  <span class="tok-k">&quot;f13&quot;</span>: <span class="tok-s">&quot;ctrl+up&quot;</span>,
+  <span class="tok-k">&quot;f14&quot;</span>: <span class="tok-s">&quot;ctrl+left&quot;</span>,
+  <span class="tok-k">&quot;f15&quot;</span>: <span class="tok-s">&quot;ctrl+right&quot;</span>,
+  <span class="tok-k">&quot;f16&quot;</span>: <span class="tok-s">&quot;ctrl+cmd+q&quot;</span>,
+  <span class="tok-k">&quot;f17&quot;</span>: <span class="tok-s">&quot;cmd+tab&quot;</span>
+}</code></pre>
+<div class="table"><table><thead><tr><th>Shortcut</th><th>Does</th></tr></thead><tbody><tr><td><code>cmd+shift+4</code> / <code>cmd+shift+3</code></td><td>Screenshot of an area / the whole screen</td></tr><tr><td><code>cmd+shift+5</code></td><td>Screenshot and recording toolbar</td></tr><tr><td><code>cmd+space</code></td><td>Spotlight</td></tr><tr><td><code>ctrl+up</code></td><td>Mission Control</td></tr><tr><td><code>ctrl+left</code> / <code>ctrl+right</code></td><td>Previous / next desktop</td></tr><tr><td><code>ctrl+cmd+q</code></td><td>Lock the screen</td></tr><tr><td><code>cmd+tab</code></td><td>Switch to the last app</td></tr></tbody></table></div>
+<h3 id="launch-apps-open-sites-type-snippets"><a class="anchor" href="#launch-apps-open-sites-type-snippets">#</a>Launch apps, open sites, type snippets</h3>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;f13&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;launch&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;Microsoft Teams&quot;</span> },
+  <span class="tok-k">&quot;f14&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;open&quot;</span>, <span class="tok-k">&quot;url&quot;</span>: <span class="tok-s">&quot;https://calendar.google.com&quot;</span> },
+  <span class="tok-k">&quot;f15&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;open&quot;</span>, <span class="tok-k">&quot;url&quot;</span>: <span class="tok-s">&quot;~/Downloads&quot;</span> },
+  <span class="tok-k">&quot;f16&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">&quot;text&quot;</span>: <span class="tok-s">&quot;Thanks, talk soon!\n&quot;</span> }
+}</code></pre>
+<h3 id="a-macro-open-terminal-with-spotlight"><a class="anchor" href="#a-macro-open-terminal-with-spotlight">#</a>A macro: open Terminal with Spotlight</h3>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;f17&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;macro&quot;</span>, <span class="tok-k">&quot;steps&quot;</span>: [
+    <span class="tok-s">&quot;cmd+space&quot;</span>,
+    { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;delay&quot;</span>, <span class="tok-k">&quot;ms&quot;</span>: <span class="tok-b">200</span> },
+    { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;text&quot;</span>, <span class="tok-k">&quot;text&quot;</span>: <span class="tok-s">&quot;Terminal&quot;</span> },
+    { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;delay&quot;</span>, <span class="tok-k">&quot;ms&quot;</span>: <span class="tok-b">100</span> },
+    <span class="tok-s">&quot;return&quot;</span>
+  ] }
+}</code></pre>
+<h3 id="numpad-as-navigation-keys-num-lock-layer"><a class="anchor" href="#numpad-as-navigation-keys-num-lock-layer">#</a>Numpad as navigation keys (Num Lock layer)</h3>
+<p>macOS ignores Num Lock. This makes it switch the numpad between numbers and navigation, like on a PC:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;passThroughUnmapped&quot;</span>: <span class="tok-b">true</span>,
+  <span class="tok-k">&quot;layers&quot;</span>: {
+    <span class="tok-k">&quot;base&quot;</span>: {
+      <span class="tok-k">&quot;num_lock&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;toggle_layer&quot;</span>, <span class="tok-k">&quot;layer&quot;</span>: <span class="tok-s">&quot;nav&quot;</span> }
+    },
+    <span class="tok-k">&quot;nav&quot;</span>: {
+      <span class="tok-k">&quot;kp_8&quot;</span>: <span class="tok-s">&quot;up&quot;</span>, <span class="tok-k">&quot;kp_2&quot;</span>: <span class="tok-s">&quot;down&quot;</span>, <span class="tok-k">&quot;kp_4&quot;</span>: <span class="tok-s">&quot;left&quot;</span>, <span class="tok-k">&quot;kp_6&quot;</span>: <span class="tok-s">&quot;right&quot;</span>,
+      <span class="tok-k">&quot;kp_7&quot;</span>: <span class="tok-s">&quot;cmd+left&quot;</span>, <span class="tok-k">&quot;kp_1&quot;</span>: <span class="tok-s">&quot;cmd+right&quot;</span>,
+      <span class="tok-k">&quot;kp_9&quot;</span>: <span class="tok-s">&quot;page_up&quot;</span>, <span class="tok-k">&quot;kp_3&quot;</span>: <span class="tok-s">&quot;page_down&quot;</span>,
+      <span class="tok-k">&quot;kp_0&quot;</span>: <span class="tok-s">&quot;insert&quot;</span>, <span class="tok-k">&quot;kp_decimal&quot;</span>: <span class="tok-s">&quot;forward_delete&quot;</span>,
+      <span class="tok-k">&quot;kp_5&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;none&quot;</span> }
+    }
+  }
+}</code></pre>
+<h3 id="a-hold-key-for-a-second-set-of-functions"><a class="anchor" href="#a-hold-key-for-a-second-set-of-functions">#</a>A hold key for a second set of functions</h3>
+<p>Hold <code>kp_0</code> and the numpad becomes a meeting pad. Let go, and it types numbers again:</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  <span class="tok-k">&quot;passThroughUnmapped&quot;</span>: <span class="tok-b">true</span>,
+  <span class="tok-k">&quot;layers&quot;</span>: {
+    <span class="tok-k">&quot;base&quot;</span>: {
+      <span class="tok-k">&quot;kp_0&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;layer&quot;</span>, <span class="tok-k">&quot;layer&quot;</span>: <span class="tok-s">&quot;meeting&quot;</span> }
+    },
+    <span class="tok-k">&quot;meeting&quot;</span>: {
+      <span class="tok-k">&quot;kp_1&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+m&quot;</span> },
+      <span class="tok-k">&quot;kp_2&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+o&quot;</span> },
+      <span class="tok-k">&quot;kp_3&quot;</span>: { <span class="tok-k">&quot;type&quot;</span>: <span class="tok-s">&quot;app_shortcut&quot;</span>, <span class="tok-k">&quot;app&quot;</span>: <span class="tok-s">&quot;com.microsoft.teams2&quot;</span>, <span class="tok-k">&quot;key&quot;</span>: <span class="tok-s">&quot;cmd+shift+k&quot;</span> }
+    }
+  }
+}</code></pre>
+<h2 id="troubleshooting"><a class="anchor" href="#troubleshooting">#</a>Troubleshooting</h2>
+<ul><li><strong>The menu shows a red config error.</strong> It names the problem, such as an unknown key name or a misplaced comma. Fix it and click <strong>Reload Config</strong>.</li><li><strong>Keys are read but nothing is sent.</strong> KeyRouter needs <strong>Accessibility</strong> permission to send keys. The menu shows a <strong>Grant…</strong> button if it's missing.</li><li><strong>An app shortcut does nothing.</strong> Check that the app is running and that the shortcut is right for your version of the app. Try it by hand first, with the app in front.</li><li><strong>A key doesn't show up in Learn mode.</strong> Some keys, such as Apple's <code>fn</code> key, never reach KeyRouter.</li></ul>
+  </article>
+</div>
+<footer><div class="wrap">KeyRouter guide · <a href="https://github.com/SmugZombie/KeyRouter/blob/main/GUIDE.md">View as Markdown</a> · <a href="./">Home</a></div></footer>
+<script>
+  // Copy buttons on code blocks.
+  document.querySelectorAll("pre .copy").forEach((b) => b.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(b.nextElementSibling.innerText);
+    b.textContent = "Copied"; b.classList.add("done");
+    setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1400);
+  }));
+  // Highlight the section being read in the table of contents.
+  const links = [...document.querySelectorAll("aside a")];
+  const obs = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }
+  }, { rootMargin: "-80px 0px -70% 0px" });
+  document.querySelectorAll("article h2, article h3").forEach((h) => obs.observe(h));
+</script>
+</body>
+</html>

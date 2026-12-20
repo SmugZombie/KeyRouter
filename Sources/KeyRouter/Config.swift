@@ -39,6 +39,8 @@ func splitChord(_ text: String) throws -> (CGEventFlags, KeyDef) {
 /// What a source key does.
 indirect enum Action {
     case keystroke(KeyCombo)
+    case media(Int32)          // a media key (NX_KEYTYPE_*): mute, volume, play/pause, next, brightness…
+    case appShortcut(app: String, combo: KeyCombo, returnToPrevious: Bool)
     case text(String)
     case launch(String)        // app path, bundle id or app name
     case open(String)          // URL or file path
@@ -51,18 +53,33 @@ indirect enum Action {
 }
 
 extension Action: Decodable {
-    private enum K: String, CodingKey { case type, key, text, app, url, command, steps, ms, layer }
+    private enum K: String, CodingKey { case type, key, text, app, url, command, steps, ms, layer, returnToPrevious = "return" }
+
+    /// A key string as an output: a media key name ("media_mute", "volume_up") becomes a media key,
+    /// anything else a keystroke ("cmd+shift+m").
+    static func output(_ s: String) throws -> Action {
+        let (flags, key) = try splitChord(s)
+        if let aux = key.auxKey {
+            guard flags.isEmpty else { throw ConfigError(message: "Media key \"\(key.name)\" can't be combined with modifiers in \"\(s)\"") }
+            return .media(aux)
+        }
+        return .keystroke(try KeyCombo.parse(s))
+    }
 
     init(from decoder: Decoder) throws {
         // Shorthand: "cmd+c" means a keystroke.
         if let s = try? decoder.singleValueContainer().decode(String.self) {
-            self = .keystroke(try KeyCombo.parse(s))
+            self = try Action.output(s)
             return
         }
         let c = try decoder.container(keyedBy: K.self)
         let type = try c.decode(String.self, forKey: .type)
         switch type {
-        case "keystroke": self = .keystroke(try KeyCombo.parse(try c.decode(String.self, forKey: .key)))
+        case "keystroke", "media": self = try Action.output(try c.decode(String.self, forKey: .key))
+        case "app_shortcut":
+            self = .appShortcut(app: try c.decode(String.self, forKey: .app),
+                                combo: try KeyCombo.parse(try c.decode(String.self, forKey: .key)),
+                                returnToPrevious: try c.decodeIfPresent(Bool.self, forKey: .returnToPrevious) ?? true)
         case "text": self = .text(try c.decode(String.self, forKey: .text))
         case "launch": self = .launch(try c.decode(String.self, forKey: .app))
         case "open": self = .open(try c.decode(String.self, forKey: .url))

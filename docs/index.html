@@ -202,6 +202,7 @@
       <a href="#demo">Try it</a>
       <a href="#how">How it works</a>
       <a href="#config">Config</a>
+      <a href="guide.html">Guide</a>
       <a href="#install">Install</a>
     </nav>
     <a class="btn small" href="https://github.com/SmugZombie/KeyRouter">
@@ -320,7 +321,7 @@
   <section id="config">
     <div class="wrap">
       <h2>Configured in plain JSON</h2>
-      <p class="sub">One file, <code>~/Library/Application Support/KeyRouter/config.json</code>. Edit it, click <b>Reload Config</b>, done. This is the config for a right-half keyboard: Num Lock switches layers, and Home and End (<code>cmd+left</code> and <code>cmd+right</code>) go to the start and end of the line.</p>
+      <p class="sub"><a href="guide.html">Read the full guide</a> for every key name, action and recipe, such as a Teams mute button. One file, <code>~/Library/Application Support/KeyRouter/config.json</code>. Edit it, click <b>Reload Config</b>, done. This is the config for a right-half keyboard: Num Lock switches layers, and Home and End (<code>cmd+left</code> and <code>cmd+right</code>) go to the start and end of the line.</p>
       <div class="cfg">
 <pre><code>{
   <span class="tok-k">"passThroughUnmapped"</span>: <span class="tok-b">true</span>,
@@ -346,6 +347,8 @@
             <thead><tr><th>Action</th><th>Example</th></tr></thead>
             <tbody>
               <tr><td>Shortcut</td><td><code>"cmd+shift+4"</code></td></tr>
+              <tr><td>Media key</td><td><code>"media_mute"</code></td></tr>
+              <tr><td>App shortcut</td><td><code>{"type":"app_shortcut",…}</code></td></tr>
               <tr><td>Type text</td><td><code>{"type":"text","text":"Hi\n"}</code></td></tr>
               <tr><td>Launch app</td><td><code>{"type":"launch","app":"Safari"}</code></td></tr>
               <tr><td>Open URL</td><td><code>{"type":"open","url":"https://…"}</code></td></tr>
@@ -383,7 +386,7 @@ cd KeyRouter
   <div class="wrap">
     <img src="assets/icon.png" alt="">
     <span>KeyRouter. A per-keyboard remapper for macOS.</span>
-    <span class="right"><a href="https://github.com/SmugZombie/KeyRouter">Source on GitHub</a> · <a href="https://github.com/SmugZombie/KeyRouter#readme">Documentation</a></span>
+    <span class="right"><a href="https://github.com/SmugZombie/KeyRouter">Source on GitHub</a> · <a href="guide.html">Guide</a> · <a href="https://github.com/SmugZombie/KeyRouter#readme">Documentation</a></span>
   </div>
 </footer>
 

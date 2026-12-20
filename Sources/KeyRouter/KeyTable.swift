@@ -126,9 +126,11 @@ enum KeyTable {
         let f13VK: [CGKeyCode?] = [0x69, 0x6B, 0x71, 0x6A, 0x40, 0x4F, 0x50, 0x5A, nil, nil, nil, nil]
         for (i, vk) in f13VK.enumerated() { add("f\(13 + i)", 0x68 + UInt32(i), vk) }
 
-        add("mute", 0x7F, 0x4A)
-        add("volume_up", 0x80, 0x48)
-        add("volume_down", 0x81, 0x49)
+        // Volume keys on the keyboard page. Sent as media keys, since a CGEvent with these key codes
+        // does not change the volume.
+        d.append(KeyDef(name: "mute", hidUsage: 0x7F, virtualKey: 0x4A, auxKey: 7))
+        d.append(KeyDef(name: "volume_up", hidUsage: 0x80, virtualKey: 0x48, auxKey: 0))
+        d.append(KeyDef(name: "volume_down", hidUsage: 0x81, virtualKey: 0x49, auxKey: 1))
 
         // Modifiers: HID 0xE0–0xE7
         add("left_ctrl", 0xE0, 0x3B)

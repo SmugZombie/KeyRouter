@@ -2,7 +2,7 @@
 
 A macOS menu-bar app that takes over **one specific keyboard** and remaps its keys. All other keyboards keep working normally.
 
-Website: https://smugzombie.github.io/KeyRouter/
+Website: https://smugzombie.github.io/KeyRouter/ · **[Guide: every key, action and recipe](GUIDE.md)** (for example a Teams mute button)
 
 How it works:
 
@@ -80,6 +80,8 @@ The config file is `~/Library/Application Support/KeyRouter/config.json`. `confi
 | Action | Form |
 |---|---|
 | Keystroke | `"cmd+shift+4"` or `{ "type": "keystroke", "key": "cmd+c" }` |
+| Media key | `"media_mute"`, `"volume_up"`, `"media_play_pause"` (sent as real media keys) |
+| App shortcut | `{ "type": "app_shortcut", "app": "com.microsoft.teams2", "key": "cmd+shift+m" }` (brings a running app forward, sends the shortcut, switches back) |
 | Type text | `{ "type": "text", "text": "Hello\n" }` (any Unicode; `\n` sends Return) |
 | Launch app | `{ "type": "launch", "app": "com.apple.Safari" }` (a bundle id, `/path/To.app` or `Safari`) |
 | Open URL/file | `{ "type": "open", "url": "https://…" }` |
@@ -100,7 +102,7 @@ The config file is `~/Library/Application Support/KeyRouter/config.json`. `confi
 - **Marker:** every posted event has `eventSourceUserData = 0x4B524F55`, so your own event taps can recognize KeyRouter's events.
 - **Seized keyboard limits:**
   - Caps Lock can't toggle caps state or its LED, so it's best used as a layer or a remapped key.
-  - Media keys on a Consumer Control interface (usage page 0x0C) are captured as `media_*` names (or `consumer_0xNN`) and can be mapped as source keys. They can't be used as output keys yet.
+  - Media keys on a Consumer Control interface (usage page 0x0C) are captured as `media_*` names (or `consumer_0xNN`) and can be mapped as source keys. They can also be sent as output keys; see [GUIDE.md](GUIDE.md).
   - Apple's `fn` key isn't captured.
 - **Built-in keyboard:** you can seize it, but keep pass-through on.
 

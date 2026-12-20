@@ -424,6 +424,10 @@ final class HIDKeyboardRouter: ObservableObject {
             momentary.append((usage, layer))
             held[usage] = .layer
             updateLayer()
+        case .media(let key):
+            // Held like a key, so holding volume up behaves like it does on an Apple keyboard.
+            output.media(key, down: true)
+            held[usage] = .media(key)
         case .toggleLayer(let layer):
             toggledLayer = (toggledLayer == layer) ? nil : layer
             held[usage] = .nothing
